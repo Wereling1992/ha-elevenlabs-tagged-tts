@@ -1,6 +1,6 @@
 # ElevenLabs Tagged TTS
 
-A Home Assistant custom integration that speaks through ElevenLabs with a text prefix per voice profile or per call, for example `[Cantonese] ` or `[excited] `, plus an optional language code override. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
+A Home Assistant custom integration that speaks through ElevenLabs with a text prefix per voice profile or per call, for example a language hint such as `[Cantonese] ` or an emotion audio tag such as `[excited] `, plus an optional language code override. ElevenLabs audio tags are for emotion and delivery, not language; language locking uses `language_code`, for example `yue`. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-elevenlabs-tagged-tts)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
@@ -15,7 +15,7 @@ Documentation is also available in [繁體中文](README.zh-HK.md).
 ## Features
 
 - **Prefix per voice profile**: every message sent through a profile starts with that profile's *Text Prefix*, copied exactly. Empty by default.
-- **Prefix per call**: a `text_prefix` option on `tts.speak` replaces the profile prefix for one call, so the same voice can switch between `[Cantonese]` and `[excited]` lines.
+- **Prefix per call**: a `text_prefix` option on `tts.speak` replaces the profile prefix for one call, so the same voice can switch between a `[Cantonese]` language hint and an `[excited]` emotion audio tag.
 - **Language code override**: an optional *Language Code* per profile, for example `yue` for Cantonese. Leave it empty to keep using the Home Assistant language, as before.
 - **`eleven_v4` and `eleven_v4_turbo`**: added to the built-in fallback model list. Models returned by your account still appear in the dropdown, and any model ID can be typed in.
 - **Predictable audio**: every request asks for `mp3_44100_128` and returns `("mp3", audio_bytes)`, so the media player always gets the same format.
@@ -97,6 +97,8 @@ Create a profile like this in the UI. The voice ID below is an **example only**;
 | Speech Speed | `1` |
 | Enable Speaker Boost | off |
 
+Language locking comes from **Language Code = `yue`** (the correct mechanism). The `[Cantonese] ` prefix is an optional text hint, not an official ElevenLabs audio tag.
+
 `eleven_v4_turbo` can be used in place of `eleven_v4`. Those values match the original n8n workflow baseline; they live in the profile, not in the integration defaults.
 
 Then speak with the profile:
@@ -112,6 +114,8 @@ data:
 ```
 
 ### Per-call audio tags
+
+Official ElevenLabs audio tags control emotion and delivery (for example `[excited]`, `[whispering]`, `[sad]`), not language; see the official list below.
 
 A per-call `text_prefix` replaces the profile prefix for that one message. It also works without a profile:
 

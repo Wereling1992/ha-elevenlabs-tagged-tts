@@ -1,6 +1,6 @@
 # ElevenLabs Tagged TTS
 
-Home Assistant 自定義整合，透過 ElevenLabs 語音講嘢，可以為每個 voice profile 或每次呼叫加文字前綴（例如 `[Cantonese] `、`[excited] `），另可選語言碼覆寫。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
+Home Assistant 自定義整合，透過 ElevenLabs 語音講嘢，可以為每個 voice profile 或每次呼叫加文字前綴（例如語言提示 `[Cantonese] ` 或情緒 audio tag `[excited] `），另可選語言碼覆寫。ElevenLabs audio tag 係用嚟標示情緒／表演方式，唔係語言；語言鎖定靠 `language_code`，例如 `yue`。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-elevenlabs-tagged-tts)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
@@ -15,7 +15,7 @@ English documentation: [README.md](README.md).
 ## 功能
 
 - **每個 voice profile 一個前綴**：經 profile 講嘅每一句，開頭都會加該 profile 嘅 *Text Prefix*，原文照抄。預設留空。
-- **逐次呼叫前綴**：`tts.speak` 嘅 `text_prefix` 選項會蓋過 profile 前綴，只用喺嗰次呼叫，所以同一把聲可以一句 `[Cantonese]`、一句 `[excited]`。
+- **逐次呼叫前綴**：`tts.speak` 嘅 `text_prefix` 選項會蓋過 profile 前綴，只用喺嗰次呼叫，所以同一把聲可以一句 `[Cantonese]` 語言提示、一句 `[excited]` 情緒 audio tag。
 - **語言碼覆寫**：每個 profile 可選填 *Language Code*，例如粵語用 `yue`。留空就照舊用 Home Assistant 嘅語言。
 - **`eleven_v4` 同 `eleven_v4_turbo`**：已加入內建備用 model 清單。你帳戶實際有嘅 model 一樣會出現喺下拉選單，亦可以自己輸入任何 model ID。
 - **固定音訊格式**：每次請求都指定 `mp3_44100_128`，回傳 `("mp3", audio_bytes)`，media player 收到嘅格式一致。
@@ -97,6 +97,8 @@ English documentation: [README.md](README.md).
 | Speech Speed | `1` |
 | Enable Speaker Boost | off |
 
+語言鎖定靠 **Language Code = `yue`**（正確機制）。`[Cantonese] ` 前綴係可選文字提示，唔係官方 ElevenLabs audio tag。
+
 `eleven_v4_turbo` 可以代替 `eleven_v4`。呢啲數值跟返原本 n8n workflow baseline；佢哋存喺 profile 入面，唔會改動整合嘅預設值。
 
 然後用該 profile 講嘢：
@@ -112,6 +114,8 @@ data:
 ```
 
 ### 逐次呼叫 audio tag
+
+官方 ElevenLabs audio tag 係控制情緒／語氣（例如 `[excited]`、`[whispering]`、`[sad]`），唔係語言；官方清單見下面。
 
 逐次傳 `text_prefix` 只會覆寫嗰一則訊息嘅 profile 前綴；冇 profile 都用得：
 
