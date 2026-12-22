@@ -17,7 +17,7 @@
     "entry_points": [],
     "decision_records": [],
     "build_config": [
-      "custom_components/elevenlabs_custom_tts/manifest.json",
+      "custom_components/elevenlabs_tagged_tts/manifest.json",
       "hacs.json",
       "pytest.ini"
     ],
@@ -254,7 +254,7 @@
     "routes": [],
     "files": [
       {
-        "path": "custom_components/elevenlabs_custom_tts/__init__.py",
+        "path": "custom_components/elevenlabs_tagged_tts/__init__.py",
         "symbols": [
           {
             "kind": "function",
@@ -289,7 +289,7 @@
         ]
       },
       {
-        "path": "custom_components/elevenlabs_custom_tts/config_flow.py",
+        "path": "custom_components/elevenlabs_tagged_tts/config_flow.py",
         "symbols": [
           {
             "kind": "const",
@@ -414,13 +414,13 @@
         ]
       },
       {
-        "path": "custom_components/elevenlabs_custom_tts/const.py",
+        "path": "custom_components/elevenlabs_tagged_tts/const.py",
         "symbols": [
           {
             "kind": "const",
             "name": "DOMAIN",
             "parent": "",
-            "signature": "DOMAIN = \"elevenlabs_custom_tts\""
+            "signature": "DOMAIN = \"elevenlabs_tagged_tts\""
           },
           {
             "kind": "const",
@@ -593,7 +593,7 @@
         ]
       },
       {
-        "path": "custom_components/elevenlabs_custom_tts/tts.py",
+        "path": "custom_components/elevenlabs_tagged_tts/tts.py",
         "symbols": [
           {
             "kind": "const",

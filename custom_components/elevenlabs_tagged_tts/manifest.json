@@ -1,0 +1,14 @@
+{
+  "domain": "elevenlabs_tagged_tts",
+  "name": "ElevenLabs Tagged TTS",
+  "codeowners": ["@Wereling1992"],
+  "config_flow": true,
+  "dependencies": ["tts"],
+  "documentation": "https://github.com/Wereling1992/ha-elevenlabs-tagged-tts",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/issues",
+  "loggers": ["elevenlabs"],
+  "requirements": ["elevenlabs>=2.51.0,<3"],
+  "version": "1.0.0"
+}

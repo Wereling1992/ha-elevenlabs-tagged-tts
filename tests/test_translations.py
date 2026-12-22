@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-COMPONENT = Path(__file__).parent.parent / "custom_components" / "elevenlabs_custom_tts"
+COMPONENT = Path(__file__).parent.parent / "custom_components" / "elevenlabs_tagged_tts"
 
 
 def test_english_translations_match_strings() -> None:

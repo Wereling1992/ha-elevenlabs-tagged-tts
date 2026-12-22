@@ -117,3 +117,7 @@ dmypy.json
 
 # Temporary files
 /tmp/
+# Internal handoff docs (not published)
+PLAN.md
+STATUS.md
+REVIEW.md

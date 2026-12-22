@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test script for ElevenLabs Custom TTS integration
+Test script for ElevenLabs Tagged TTS integration
 This script demonstrates how to use the integration's services programmatically
 """
 
@@ -13,16 +13,16 @@ import sys
 # For testing purposes, we'll simulate the service calls
 
 async def test_elevenlabs_integration():
-    """Test the ElevenLabs Custom TTS integration services."""
+    """Test the ElevenLabs Tagged TTS integration services."""
     
-    print("🎙️  ElevenLabs Custom TTS Integration Test")
+    print("🎙️  ElevenLabs Tagged TTS Integration Test")
     print("=" * 50)
     
     # Test 1: Get Voices service simulation
     print("\n📋 Testing get_voices service...")
     
     # This would be the actual service call in Home Assistant:
-    # service: elevenlabs_custom_tts.get_voices
+    # service: elevenlabs_tagged_tts.get_voices
     
     example_voices_response = {
         "voices": [
@@ -67,7 +67,7 @@ async def test_elevenlabs_integration():
             "service": "tts.speak", 
             "data": {
                 "entity_id": "tts.elevenlabs",
-                "message": "Hello, this is a test of the ElevenLabs Custom TTS integration for Home Assistant!",
+                "message": "Hello, this is a test of the ElevenLabs Tagged TTS integration for Home Assistant!",
                 "media_player_entity_id": "media_player.living_room_speaker",
                 "options": {
                     "voice": "21m00Tcm4TlvDq8ikWAM",
@@ -101,21 +101,21 @@ async def test_elevenlabs_integration():
     filtering_examples = [
         {
             "name": "Filter by Voice Type",
-            "service": "elevenlabs_custom_tts.get_voices",
+            "service": "elevenlabs_tagged_tts.get_voices",
             "data": {
                 "voice_type": "premade"
             }
         },
         {
             "name": "Search for British Voices",
-            "service": "elevenlabs_custom_tts.get_voices", 
+            "service": "elevenlabs_tagged_tts.get_voices", 
             "data": {
                 "search_text": "british"
             }
         },
         {
             "name": "Find Male Professional Voices",
-            "service": "elevenlabs_custom_tts.get_voices",
+            "service": "elevenlabs_tagged_tts.get_voices",
             "data": {
                 "voice_type": "professional",
                 "search_text": "male"
@@ -140,7 +140,7 @@ async def test_elevenlabs_integration():
             "description": "Uses voice filtering + TTS platform",
             "steps": [
                 {
-                    "service": "elevenlabs_custom_tts.get_voices",
+                    "service": "elevenlabs_tagged_tts.get_voices",
                     "data": {
                         "voice_type": "premade",
                         "search_text": "pleasant"
@@ -166,7 +166,7 @@ async def test_elevenlabs_integration():
             "description": "Dynamic voice selection for alerts",
             "steps": [
                 {
-                    "service": "elevenlabs_custom_tts.get_voices",
+                    "service": "elevenlabs_tagged_tts.get_voices",
                     "data": {
                         "search_text": "authoritative"
                     }
@@ -212,7 +212,7 @@ async def test_elevenlabs_integration():
     print("• Custom voice parameters (stability, similarity_boost, style, speed)")
     print("• Full Home Assistant TTS ecosystem compatibility")
     print("\nTo use in Home Assistant:")
-    print("1. Install the integration in custom_components/elevenlabs_custom_tts/")
+    print("1. Install the integration in custom_components/elevenlabs_tagged_tts/")
     print("2. Restart Home Assistant")
     print("3. Add the integration via Configuration > Integrations")
     print("4. Enter your ElevenLabs API key")

@@ -1,4 +1,4 @@
-"""Fixtures for ElevenLabs Custom TTS tests."""
+"""Fixtures for ElevenLabs Tagged TTS tests."""
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -26,7 +26,7 @@ def mock_client():
 
     client.text_to_speech.convert = MagicMock(side_effect=_convert)
     with (
-        patch("custom_components.elevenlabs_custom_tts.AsyncElevenLabs", return_value=client),
-        patch("custom_components.elevenlabs_custom_tts.config_flow.AsyncElevenLabs", return_value=client),
+        patch("custom_components.elevenlabs_tagged_tts.AsyncElevenLabs", return_value=client),
+        patch("custom_components.elevenlabs_tagged_tts.config_flow.AsyncElevenLabs", return_value=client),
     ):
         yield client

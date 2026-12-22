@@ -8,22 +8,25 @@ from typing import Any
 
 from elevenlabs import VoiceSettings
 from elevenlabs.core import ApiError
-
 from homeassistant.components.tts import TextToSpeechEntity, TtsAudioType, Voice
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.config_entries import ConfigEntry
 
 from .const import (
-    DOMAIN,
-    DEFAULT_MODEL,
-    DEFAULT_STABILITY,
-    DEFAULT_SIMILARITY_BOOST,
-    DEFAULT_STYLE,
-    DEFAULT_SPEED,
-    DEFAULT_USE_SPEAKER_BOOST,
+    ATTR_TEXT_PREFIX,
+    CONF_LANGUAGE_CODE,
     DEFAULT_APPLY_TEXT_NORMALIZATION,
+    DEFAULT_MODEL,
+    DEFAULT_OUTPUT_FORMAT,
+    DEFAULT_SIMILARITY_BOOST,
+    DEFAULT_SPEED,
+    DEFAULT_STABILITY,
+    DEFAULT_STYLE,
+    DEFAULT_TEXT_PREFIX,
+    DEFAULT_USE_SPEAKER_BOOST,
+    DOMAIN,
     TTS_TIMEOUT,
 )
 
@@ -65,6 +68,41 @@ def _merge_options(
     return {**defaults, **call_options}
 
 
+def _find_voice_profile_name(
+    candidate: Any, voice_profiles: dict[str, Any]
+) -> str | None:
+    """Return the canonical profile name for a case-insensitive match.
+
+    Returns None when the candidate does not match a profile name; the caller
+    must then leave the raw voice value untouched (ElevenLabs voice IDs are
+    case-sensitive).
+    """
+    if not isinstance(candidate, str):
+        return None
+    folded = candidate.strip().casefold()
+    if not folded:
+        return None
+    for name in voice_profiles:
+        if name.casefold() == folded:
+            return name
+    return None
+
+
+def _resolve_text_prefix(
+    profile: dict[str, Any] | None, call_options: dict[str, Any]
+) -> str:
+    """Resolve text_prefix with per-call > profile > empty precedence.
+
+    This is the single exception to the profile-wins rule in _merge_options.
+    An explicit per-call value (including "") overrides the profile.
+    """
+    if ATTR_TEXT_PREFIX in call_options and call_options[ATTR_TEXT_PREFIX] is not None:
+        return str(call_options[ATTR_TEXT_PREFIX])
+    if profile is not None and profile.get(ATTR_TEXT_PREFIX) is not None:
+        return str(profile[ATTR_TEXT_PREFIX])
+    return DEFAULT_TEXT_PREFIX
+
+
 class ElevenLabsTTSProvider(TextToSpeechEntity):
     """ElevenLabs TTS provider."""
 
@@ -73,8 +111,8 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
         self.hass = hass
         self._client = client
         self._config_entry = config_entry
-        # Shown in the UI; also slugifies to the tts.elevenlabs_custom_tts entity_id
-        self._attr_name = "ElevenLabs Custom TTS"
+        # Shown in the UI; also slugifies to the tts.elevenlabs_tagged_tts entity_id
+        self._attr_name = "ElevenLabs Tagged TTS"
 
     @property
     def unique_id(self) -> str:
@@ -104,7 +142,8 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
             "style",
             "speed",
             "use_speaker_boost",
-            "apply_text_normalization"
+            "apply_text_normalization",
+            ATTR_TEXT_PREFIX,
         ]
 
     @property
@@ -171,11 +210,12 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
         # Check if voice_profile is explicitly provided
         voice_profile_name = options.get("voice_profile")
         
-        # If no explicit voice_profile but "voice" is provided, check if it matches a profile name
-        # This handles when Assist pipeline passes the selected voice
+        # If no explicit voice_profile but "voice" is provided, check if it matches a
+        # profile name (case-insensitively). Raw voice IDs are case-sensitive and
+        # are never rewritten.
         if not voice_profile_name and "voice" in options:
-            potential_profile = options["voice"]
-            if potential_profile in voice_profiles:
+            potential_profile = _find_voice_profile_name(options["voice"], voice_profiles)
+            if potential_profile is not None:
                 voice_profile_name = potential_profile
                 _LOGGER.debug("Voice '%s' matches a voice profile, using profile settings", potential_profile)
         
@@ -192,7 +232,24 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
             call_options.pop("voice", None)
             call_options.pop("voice_profile", None)
         merged_options = _merge_options(self.default_options, profile, call_options)
-        
+
+        # text_prefix is the only per-call option that may override a profile.
+        text_prefix = _resolve_text_prefix(profile, call_options)
+        text = f"{text_prefix}{message}" if text_prefix else message
+        if text_prefix:
+            _LOGGER.debug(
+                "Applied text_prefix %r (message length %d -> %d)",
+                text_prefix,
+                len(message),
+                len(text),
+            )
+
+        language_code = ""
+        if profile is not None and profile.get(CONF_LANGUAGE_CODE) is not None:
+            language_code = str(profile[CONF_LANGUAGE_CODE]).strip()
+        if not language_code:
+            language_code = language
+
         voice_id = merged_options["voice"]
         model_id = merged_options["model_id"]
         stability = merged_options["stability"]
@@ -211,13 +268,14 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
         )
         
         convert_params = {
-            "text": message,
+            "text": text,
             "voice_id": voice_id,
             "model_id": model_id,
             "voice_settings": voice_settings,
             "apply_text_normalization": apply_text_normalization,
+            "output_format": DEFAULT_OUTPUT_FORMAT,
             # Every current TTS model accepts this (scripts/probe_model_params.py)
-            "language_code": language,
+            "language_code": language_code,
         }
         
         try:

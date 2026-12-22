@@ -7,11 +7,11 @@
 ## What this repo is
 
 A **Home Assistant custom component** providing text-to-speech via the ElevenLabs
-API. Domain: `elevenlabs_custom_tts`.
+API. Domain: `elevenlabs_tagged_tts`.
 
 ## Repo shape
 
-- `custom_components/elevenlabs_custom_tts/` — `manifest.json`, `__init__.py`,
+- `custom_components/elevenlabs_tagged_tts/` — `manifest.json`, `__init__.py`,
   `config_flow.py`, `const.py`, `tts.py` (the TTS platform), `services.yaml`,
   `strings.json`.
 - `hacs.json`, `example_configuration.yaml`, `test_integration.py`,

@@ -1,8 +1,8 @@
 {
-  "name": "ElevenLabs Custom TTS",
+  "name": "ElevenLabs Tagged TTS",
   "content_in_root": false,
   "zip_release": true,
-  "filename": "elevenlabs_custom_tts.zip",
+  "filename": "elevenlabs_tagged_tts.zip",
   "hide_default_branch": false,
   "render_readme": true,
   "homeassistant": "2025.1.0"

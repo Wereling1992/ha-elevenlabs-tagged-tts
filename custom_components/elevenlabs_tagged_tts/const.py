@@ -1,6 +1,6 @@
-"""Constants for the ElevenLabs Custom TTS integration."""
+"""Constants for the ElevenLabs Tagged TTS integration."""
 
-DOMAIN = "elevenlabs_custom_tts"
+DOMAIN = "elevenlabs_tagged_tts"
 
 # Configuration constants
 CONF_API_KEY = "api_key"
@@ -22,6 +22,8 @@ ATTR_STYLE = "style"
 ATTR_SPEED = "speed"
 ATTR_OUTPUT_PATH = "output_path"
 ATTR_APPLY_TEXT_NORMALIZATION = "apply_text_normalization"
+ATTR_TEXT_PREFIX = "text_prefix"
+CONF_LANGUAGE_CODE = "language_code"
 
 # Voice filtering parameters
 ATTR_VOICE_TYPE = "voice_type"
@@ -38,10 +40,14 @@ DEFAULT_STYLE = 0.0
 DEFAULT_SPEED = 1.0
 DEFAULT_USE_SPEAKER_BOOST = True
 DEFAULT_APPLY_TEXT_NORMALIZATION = "auto"
+DEFAULT_TEXT_PREFIX = ""
+DEFAULT_OUTPUT_FORMAT = "mp3_44100_128"
 
 # Fallback model list, used only when the ElevenLabs /v1/models endpoint
 # can't be reached. The options flow also accepts any custom model ID typed in.
 FALLBACK_MODELS = [
+    "eleven_v4",
+    "eleven_v4_turbo",
     "eleven_v3",
     "eleven_multilingual_v2",
     "eleven_flash_v2_5",

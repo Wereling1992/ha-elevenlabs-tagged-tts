@@ -17,7 +17,7 @@ Machine-readable twin: [`.agent/navigation.json`](.agent/navigation.json)
 
 - **README:** [`README.md`](README.md)
 - **Agent instructions:** [`AGENTS.md`](AGENTS.md)
-- **Build/test config:** `custom_components/elevenlabs_custom_tts/manifest.json`, `hacs.json`, `pytest.ini`
+- **Build/test config:** `custom_components/elevenlabs_tagged_tts/manifest.json`, `hacs.json`, `pytest.ini`
 - **Source roots:** `custom_components`
 - **Tests:** 5 files, e.g. `test_integration.py`, `tests/__init__.py`, `tests/conftest.py`
 
@@ -78,13 +78,13 @@ HA-ElevenLabs-custom-TTS - 475 lines
 
 ### `custom_components/`
 
-- `custom_components/elevenlabs_custom_tts/__init__.py`
+- `custom_components/elevenlabs_tagged_tts/__init__.py`
   - `api_key_unique_id(api_key: str) -> str`
   - `async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool`
   - `async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool`
   - `async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool`
   - `get_voices_service(call: ServiceCall) -> ServiceResponse`
-- `custom_components/elevenlabs_custom_tts/config_flow.py`
+- `custom_components/elevenlabs_tagged_tts/config_flow.py`
   - `PROFILE_NAME_KEY = "Profile Name"`
   - `VOICE_ID_KEY = "Voice ID"`
   - `MODEL_KEY = "Model"`
@@ -98,8 +98,8 @@ HA-ElevenLabs-custom-TTS - 475 lines
   - `validate_api_key(hass: HomeAssistant, api_key: str) -> str | None`
   - `async_get_tts_models(hass: HomeAssistant, entry: ConfigEntry) -> list[str]`
   - _...and 8 more_
-- `custom_components/elevenlabs_custom_tts/const.py`
-  - `DOMAIN = "elevenlabs_custom_tts"`
+- `custom_components/elevenlabs_tagged_tts/const.py`
+  - `DOMAIN = "elevenlabs_tagged_tts"`
   - `CONF_API_KEY = "api_key"`
   - `SERVICE_GET_VOICES = "get_voices"`
   - `SERVICE_GENERATE_VOICE = "generate_voice"`
@@ -112,7 +112,7 @@ HA-ElevenLabs-custom-TTS - 475 lines
   - `ATTR_USE_SPEAKER_BOOST = "use_speaker_boost"`
   - `ATTR_SIMILARITY_BOOST = "similarity_boost"`
   - _...and 17 more_
-- `custom_components/elevenlabs_custom_tts/tts.py`
+- `custom_components/elevenlabs_tagged_tts/tts.py`
   - `SUPPORT_LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "tr", "ru", "nl", "cs", "ar", "zh", "ja", "hu", "ko"]`
   - `class ElevenLabsTTSProvider(TextToSpeechEntity)`
   - `ElevenLabsTTSProvider.unique_id(self) -> str`

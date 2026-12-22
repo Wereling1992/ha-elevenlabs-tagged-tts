@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "ElevenLabs Custom TTS",
+        "title": "ElevenLabs Tagged TTS",
         "description": "Configure your ElevenLabs API key",
         "data": {
           "api_key": "API Key"
@@ -15,7 +15,7 @@
       "cannot_connect": "Could not connect to ElevenLabs. Check your network and try again."
     },
     "abort": {
-      "already_configured": "ElevenLabs Custom TTS is already configured with this API key"
+      "already_configured": "ElevenLabs Tagged TTS is already configured with this API key"
     }
   },
   "options": {
@@ -41,7 +41,9 @@
           "similarity_boost": "Similarity Boost",
           "style": "Style",
           "speed": "Speed",
-          "use_speaker_boost": "Speaker Boost"
+          "use_speaker_boost": "Speaker Boost",
+          "text_prefix": "Text Prefix",
+          "language_code": "Language Code"
         },
         "data_description": {
           "profile_name": "A unique name for this voice profile (e.g., 'Gary', 'Narrator')",
@@ -51,7 +53,9 @@
           "similarity_boost": "How closely to match the original voice - higher is more similar (0.0-1.0)",
           "style": "Style exaggeration - higher values are more expressive (0.0-1.0)",
           "speed": "Speech speed multiplier - 1.0 is normal speed (0.25-4.0)",
-          "use_speaker_boost": "Enhance speaker clarity and reduce background noise"
+          "use_speaker_boost": "Enhance speaker clarity and reduce background noise",
+          "text_prefix": "Optional text prepended verbatim to every message before sending to ElevenLabs, e.g. '[Cantonese] ' (no space is added automatically).",
+          "language_code": "Optional language code override sent to the API, e.g. 'yue' for Cantonese. Leave empty to use the Home Assistant language."
         }
       },
       "modify_profile": {
@@ -75,7 +79,9 @@
           "similarity_boost": "Similarity Boost",
           "style": "Style",
           "speed": "Speed",
-          "use_speaker_boost": "Speaker Boost"
+          "use_speaker_boost": "Speaker Boost",
+          "text_prefix": "Text Prefix",
+          "language_code": "Language Code"
         },
         "data_description": {
           "profile_name": "A unique name for this voice profile (e.g., 'Gary', 'Narrator')",
@@ -85,7 +91,9 @@
           "similarity_boost": "How closely to match the original voice - higher is more similar (0.0-1.0)",
           "style": "Style exaggeration - higher values are more expressive (0.0-1.0)",
           "speed": "Speech speed multiplier - 1.0 is normal speed (0.25-4.0)",
-          "use_speaker_boost": "Enhance speaker clarity and reduce background noise"
+          "use_speaker_boost": "Enhance speaker clarity and reduce background noise",
+          "text_prefix": "Optional text prepended verbatim to every message before sending to ElevenLabs, e.g. '[Cantonese] ' (no space is added automatically).",
+          "language_code": "Optional language code override sent to the API, e.g. 'yue' for Cantonese. Leave empty to use the Home Assistant language."
         }
       },
       "delete_profile": {

@@ -1,4 +1,4 @@
-"""The ElevenLabs Custom TTS integration."""
+"""The ElevenLabs Tagged TTS integration."""
 
 from __future__ import annotations
 
@@ -7,19 +7,24 @@ import logging
 
 from elevenlabs import AsyncElevenLabs
 from elevenlabs.core import ApiError
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY
-from homeassistant.core import HomeAssistant, callback, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.httpx_client import get_async_client
 
 from .const import (
+    ATTR_SEARCH_TEXT,
+    ATTR_VOICE_TYPE,
     DOMAIN,
     SERVICE_GET_VOICES,
-    ATTR_VOICE_TYPE,
-    ATTR_SEARCH_TEXT,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,12 +54,12 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             unique_id=api_key_unique_id(entry.data[CONF_API_KEY]),
             version=2,
         )
-        _LOGGER.info("Migrated ElevenLabs Custom TTS entry to version 2")
+        _LOGGER.info("Migrated ElevenLabs Tagged TTS entry to version 2")
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up ElevenLabs Custom TTS from a config entry."""
+    """Set up ElevenLabs Tagged TTS from a config entry."""
     
     # Store the client in hass.data
     httpx_client = get_async_client(hass)
