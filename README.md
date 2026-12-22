@@ -1,74 +1,93 @@
-# ElevenLabs Tagged TTS for Home Assistant
+# ElevenLabs Tagged TTS
 
-A fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) (baseline tag `v0.8.3`) that adds per-profile and per-call text prefixes (for example `[Cantonese] ` and ElevenLabs audio tags), an optional language code override, and the `eleven_v4` / `eleven_v4_turbo` models.
+A Home Assistant custom integration that speaks through ElevenLabs with a text prefix per voice profile or per call, for example `[Cantonese] ` or `[excited] `, plus an optional language code override. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
 
-The integration registers as domain `elevenlabs_tagged_tts`; the default TTS entity ID is `tts.elevenlabs_tagged_tts`.
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-elevenlabs-tagged-tts)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
+[![License](https://img.shields.io/github/license/Wereling1992/ha-elevenlabs-tagged-tts.svg)](LICENSE)
 
-## What this fork adds
+- **Data source:** <https://api.elevenlabs.io> (the `elevenlabs` client library, `>=2.51.0,<3`)
+- **Minimum Home Assistant version:** 2025.1.0
+- **Runs with:** Home Assistant, set up from the UI (no YAML)
 
-| Feature | Behaviour |
-|---|---|
-| Profile `text_prefix` | Text prepended verbatim to every message before it is sent to ElevenLabs. Empty by default. |
-| Per-call `text_prefix` | `tts.speak` option that overrides the profile's `text_prefix` for one call (for example `[excited] `). |
-| Profile `language_code` | Optional API language override, for example `yue` for Cantonese. Leave empty to use the Home Assistant language as before. |
-| `eleven_v4` / `eleven_v4_turbo` | Added to the built-in fallback model list; models returned live by your account still appear in the dropdown, and any model ID can still be typed in. |
-| Deterministic output format | Every request explicitly asks for `mp3_44100_128` and returns `("mp3", audio_bytes)`. |
-| Case-insensitive profile names | A `voice` value that matches a profile name ignoring case and surrounding spaces selects that profile. Raw voice IDs are passed through untouched (they are case-sensitive). |
+Documentation is also available in [繁體中文](README.zh-HK.md).
 
-Everything from the upstream integration remains available: API key config flow, `get_voices` service, voice profile management, and the native TTS platform with stability, similarity boost, style, speed, speaker boost and text normalization options.
+## Features
 
-### Precedence rules
-
-| Setting | Priority |
-|---|---|
-| `text_prefix` | per-call option > profile `text_prefix` > empty |
-| `language_code` | profile `language_code` (if non-empty) > Home Assistant language |
-| Other per-call options when a profile is selected | Ignored, profile values win (upstream behaviour) |
-| Other per-call options when no profile is selected | per-call option > integration default |
-
-`text_prefix` is the only per-call option that can override a selected profile. It is joined directly to the message with no automatically added space, so include a trailing space in the prefix if you want one.
+- **Prefix per voice profile**: every message sent through a profile starts with that profile's *Text Prefix*, copied exactly. Empty by default.
+- **Prefix per call**: a `text_prefix` option on `tts.speak` replaces the profile prefix for one call, so the same voice can switch between `[Cantonese]` and `[excited]` lines.
+- **Language code override**: an optional *Language Code* per profile, for example `yue` for Cantonese. Leave it empty to keep using the Home Assistant language, as before.
+- **`eleven_v4` and `eleven_v4_turbo`**: added to the built-in fallback model list. Models returned by your account still appear in the dropdown, and any model ID can be typed in.
+- **Predictable audio**: every request asks for `mp3_44100_128` and returns `("mp3", audio_bytes)`, so the media player always gets the same format.
+- **Profile by voice name**: a `voice` value that matches a profile name, ignoring case and surrounding spaces, selects that profile. Raw voice IDs are passed through untouched.
+- **UI-only setup**: API key config flow, voice profile management and the native TTS platform. No YAML needed.
 
 ## Installation
 
-### HACS (custom repository)
+### HACS (Recommended)
 
-1. Open **HACS → Integrations**.
-2. Use the three-dot menu → **Custom repositories**.
-3. Add `https://github.com/Wereling1992/ha-elevenlabs-tagged-tts` with category **Integration**.
-4. Install **ElevenLabs Tagged TTS** and restart Home Assistant.
+1. Open **HACS** → **Integrations**
+2. Click the three dots (⋮) → **Custom repositories**
+3. Add the following repository and select category **Integration**:
+   ```
+   https://github.com/Wereling1992/ha-elevenlabs-tagged-tts
+   ```
+4. Search for **ElevenLabs Tagged TTS** and download it
+5. Restart Home Assistant
+6. Go to **Settings → Devices & Services → Add Integration** and search for **ElevenLabs Tagged TTS**
 
-### Manual installation
+### Manual Installation
 
-1. Copy `custom_components/elevenlabs_tagged_tts` into your Home Assistant `custom_components/` folder.
-2. Restart Home Assistant.
+1. Download the latest [Release](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
+2. Copy the `custom_components/elevenlabs_tagged_tts` folder into your Home Assistant `config/custom_components/` directory
+3. Restart Home Assistant
+4. Add the integration from the UI
 
-Requirements: Home Assistant 2025.1.0 or newer, an ElevenLabs API key, and internet access.
+You need Home Assistant 2025.1.0 or newer, an ElevenLabs API key with internet access to `api.elevenlabs.io`.
 
-## Setup
+## Configuration
 
-1. Go to **Settings → Devices & Services → Add Integration**.
-2. Search for **ElevenLabs Tagged TTS** and enter your ElevenLabs API key.
-3. Open the integration's **Configure** dialog to add voice profiles.
+Go to **Settings → Devices & Services → Add Integration**, search for **ElevenLabs Tagged TTS**, then paste your ElevenLabs API key.
 
-### Voice profile fields
+The key is checked with a real request before the entry is created:
 
-Existing fields: Profile Name, Voice ID, Model, Voice Stability, Similarity Boost, Style Exaggeration, Speech Speed, Enable Speaker Boost, Apply Text Normalization.
+| Result | What you see |
+|---|---|
+| Any ElevenLabs API error, such as a rejected key | *Invalid API key. Please check your ElevenLabs API key.* |
+| Timeout or network error | *Could not connect to ElevenLabs. Check your network and try again.* |
 
-New fields:
+The integration creates one TTS entity, `tts.elevenlabs_tagged_tts`, inside the *ElevenLabs Tagged TTS* integration entry.
 
-- **Text Prefix**: text added before every message, copied exactly (default empty). Example: `[Cantonese] ` including the trailing space.
-- **Language Code**: optional API language override (default empty). Example: `yue` for Cantonese.
+To add or edit voices, open **Settings → Devices & Services → ElevenLabs Tagged TTS → Configure**. Each entry in the profile list is a reusable set of voice settings.
 
-Old profiles created before this fork (without `text_prefix` or `language_code`) keep working; both fields default to empty when edited.
+### Voice profiles
 
-## Example: Cantonese voice lock
+| Field | Meaning | Default |
+|---|---|---|
+| Profile Name | Unique name, also used as the selectable voice in Assist | — |
+| Voice ID | ElevenLabs voice ID, required (use *Get Voices* to find one) | empty |
+| Model | Picked from your account, or any model ID typed in | `eleven_multilingual_v2` |
+| Text Prefix | Text added before every message, copied exactly | empty |
+| Language Code | API language override, e.g. `yue` | empty |
+| Voice Stability | 0.0–1.0 | `0.5` |
+| Similarity Boost | 0.0–1.0 | `0.75` |
+| Style Exaggeration | 0.0–1.0 | `0.0` |
+| Speech Speed | 0.25–4.0 | `1.0` |
+| Enable Speaker Boost | On or off | on |
+| Apply Text Normalization | `auto`, `on` or `off` | `auto` |
 
-Set up a profile like this in the UI (the voice ID below is an **example only**; replace it with your own generated voice ID):
+Profiles created before this fork have no *Text Prefix* or *Language Code*; they keep working, and both fields default to empty when you edit them.
+
+## Usage
+
+### Cantonese voice lock
+
+Create a profile like this in the UI. The voice ID below is an **example only**; replace it with your own generated voice ID.
 
 | Field | Example value |
 |---|---|
 | Profile Name | `Cantonese` |
-| Voice ID | `21m00Tcm4TlvDq8ikWAM` *(example only)* |
+| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
 | Model | `eleven_v4` |
 | Text Prefix | `[Cantonese] ` |
 | Language Code | `yue` |
@@ -76,11 +95,11 @@ Set up a profile like this in the UI (the voice ID below is an **example only**;
 | Similarity Boost | `1` |
 | Style Exaggeration | `0` |
 | Speech Speed | `1` |
-| Enable Speaker Boost | off (`false`) |
+| Enable Speaker Boost | off |
 
-`eleven_v4_turbo` can be used in place of `eleven_v4`. Those stability/similarity/style/speed/speaker-boost values match the values used in the original n8n workflow baseline; they are stored per profile, not changed in the integration defaults.
+`eleven_v4_turbo` can be used in place of `eleven_v4`. Those values match the original n8n workflow baseline; they live in the profile, not in the integration defaults.
 
-Use the profile:
+Then speak with the profile:
 
 ```yaml
 service: tts.speak
@@ -94,7 +113,7 @@ data:
 
 ### Per-call audio tags
 
-Override the prefix for a single call. The profile's `text_prefix` is replaced by the per-call value:
+A per-call `text_prefix` replaces the profile prefix for that one message. It also works without a profile:
 
 ```yaml
 service: tts.speak
@@ -103,51 +122,42 @@ data:
   media_player_entity_id: media_player.living_room_speaker
   message: "好嘢！"
   options:
-    voice_profile: Cantonese
+    voice: "YOUR_ELEVENLABS_VOICE_ID"
     text_prefix: "[excited] "
 ```
 
 ElevenLabs audio tags reference: <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.
 
-A per-call `text_prefix` also works without a profile:
-
-```yaml
-service: tts.speak
-data:
-  entity_id: tts.elevenlabs_tagged_tts
-  media_player_entity_id: media_player.living_room_speaker
-  message: "Hello there!"
-  options:
-    voice: "YOUR_ELEVENLABS_VOICE_ID"
-    text_prefix: "[whispers] "
-```
-
 ### Selecting a profile by voice name
 
-When Assist passes the selected voice, the value is matched against profile names ignoring case and surrounding spaces, so `voice: CANTONESE` selects a profile named `Cantonese`. If the value does not match a profile name it is treated as an ElevenLabs voice ID and sent unchanged.
+When Assist passes the selected voice, the value is matched against profile names ignoring case and surrounding spaces, so `voice: CANTONESE` selects a profile named `Cantonese`. A value that matches no profile name is treated as an ElevenLabs voice ID and sent unchanged.
 
-## TTS options
+### Precedence
+
+| Setting | Priority |
+|---|---|
+| `text_prefix` | per-call option > profile *Text Prefix* > empty |
+| `language_code` | profile *Language Code* (if non-empty) > Home Assistant language |
+| Other per-call options when a profile is selected | Ignored, profile values win |
+| Other per-call options when no profile is selected | per-call option > integration default |
+
+`text_prefix` is the only per-call option that can override a selected profile. It is joined to the message with no added space, so include a trailing space in the prefix if you want one.
+
+## TTS Options
 
 - `voice_profile` (optional): name of a saved voice profile.
 - `voice` (optional): ElevenLabs voice ID, or a profile name (matched case-insensitively).
-- `text_prefix` (optional): text prepended to this call's message; overrides the profile value. Empty string clears the profile prefix for that call.
+- `text_prefix` (optional): text prepended to this call's message; overrides the profile value. An empty string clears the profile prefix for that call.
 - `model_id` (optional): model ID; default `eleven_multilingual_v2`.
 - `stability`, `similarity_boost`, `style` (0.0–1.0), `speed` (0.25–4.0), `use_speaker_boost`, `apply_text_normalization` (`auto`, `on`, `off`).
 
-`language_code` is a profile setting only. When empty, the Home Assistant language passed to the TTS call is used, same as upstream.
-
-## Important notes and limitations
-
-- **Free-tier 402 errors**: ElevenLabs free accounts cannot use `premade`, `professional`, or library-cloned voices through the API. Those calls return HTTP 402 (`paid_plan_required`). This includes the hardcoded default voice `21m00Tcm4TlvDq8ikWAM` (Rachel). Create a voice with **Voice Design** (category `generated`) and use its voice ID in your profile. Call `elevenlabs_tagged_tts.get_voices` (Developer Tools → Actions, with "Return response" enabled) and look for `"category": "generated"`.
-- **Tags are visible in Assist UI**: the injected prefix (for example `[Cantonese]` or `[excited]`) is part of the text sent to the TTS engine, so it can also appear in the response text shown in the Assist chat UI. This is expected.
-- **Profile wins for other options**: when a profile is selected, per-call `speed`, `stability`, `model_id` and similar options are ignored. Only `text_prefix` is an exception.
-- **Raw voice IDs are untouched**: lowercase normalisation is applied only when comparing against profile names, never to voice IDs.
+`language_code` is a profile setting only. When it is empty, the Home Assistant language passed to the TTS call is used.
 
 ## Services
 
 ### `elevenlabs_tagged_tts.get_voices`
 
-Returns voices from your ElevenLabs account. Optional filters:
+Returns the voices on your ElevenLabs account. Run it from **Developer Tools → Actions** with **Return response** enabled. Optional filters:
 
 ```yaml
 service: elevenlabs_tagged_tts.get_voices
@@ -156,14 +166,34 @@ data:
   search_text: "cantonese"
 ```
 
-## Fork credit and version
+`voice_type` accepts `premade`, `cloned`, `generated` or `professional`.
 
-This project is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`. Thanks to the upstream author and contributors for the original integration, config/options flow, voice profile management and test suite.
+## Troubleshooting
 
-| Version | Notes |
-|---|---|
-| `1.0.0` | Initial fork release: domain `elevenlabs_tagged_tts`, `text_prefix` profile field and per-call override, `language_code`, `eleven_v4` / `eleven_v4_turbo` fallback models, explicit `mp3_44100_128` output format, case-insensitive profile matching. |
+- **HTTP 402 on every call**: free ElevenLabs accounts cannot use `premade`, `professional` or library-cloned voices through the API, so the call fails with `paid_plan_required`. This includes the default voice `21m00Tcm4TlvDq8ikWAM` (Rachel). Create a voice with **Voice Design** (category `generated`), then look for `"category": "generated"` in the `get_voices` output and use that voice ID in your profile.
+- **Tags appear in the Assist chat reply**: the injected prefix is part of the text sent to the TTS engine, so it can also show up in the response text. Expected behaviour.
+- **Changed speed or model is ignored**: when a profile is selected, per-call `speed`, `stability`, `model_id` and similar options are ignored. Only `text_prefix` is an exception.
+- **Voice ID plays the wrong voice**: only profile names are compared case-insensitively; voice IDs are case-sensitive and sent exactly as typed.
+- **`No audio data received from ElevenLabs`**: the API returned an empty stream. Check the voice ID exists on your account and that the model supports the requested settings.
+- **`Timed out generating ElevenLabs TTS audio`**: the request passed 60 seconds. Try a shorter message.
+- **`Failed to fetch voices`**: the key was rejected while calling `get_voices`; the log line includes the HTTP status and ElevenLabs' own message.
+
+Enable debug logging for the integration:
+
+```yaml
+logger:
+  default: info
+  logs:
+    custom_components.elevenlabs_tagged_tts: debug
+    elevenlabs: debug
+```
+
+## Fork Credit
+
+This project is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`. Thanks to the upstream author and contributors for the original integration, config and options flow, voice profile management and test suite.
+
+Version `1.0.0` is the initial fork release: domain `elevenlabs_tagged_tts`, profile *Text Prefix* with a per-call override, *Language Code*, the `eleven_v4` and `eleven_v4_turbo` fallback models, fixed `mp3_44100_128` output and case-insensitive profile matching.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
