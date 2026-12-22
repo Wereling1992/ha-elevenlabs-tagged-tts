@@ -66,7 +66,7 @@ To add or edit voices, open **Settings → Devices & Services → ElevenLabs Tag
 |---|---|---|
 | Profile Name | Unique name, also used as the selectable voice in Assist | — |
 | Voice ID | ElevenLabs voice ID, required (use *Get Voices* to find one) | empty |
-| Model | Picked from your account, or any model ID typed in | `eleven_multilingual_v2` |
+| Model | Picked from your account, or any model ID typed in | `eleven_v4` |
 | Text Prefix | Text added before every message, copied exactly | empty |
 | Language Code | API language override, e.g. `yue` | empty |
 | Voice Stability | 0.0–1.0 | `0.5` |
@@ -79,39 +79,6 @@ To add or edit voices, open **Settings → Devices & Services → ElevenLabs Tag
 Profiles created before this fork have no *Text Prefix* or *Language Code*; they keep working, and both fields default to empty when you edit them.
 
 ## Usage
-
-### Cantonese voice lock
-
-Create a profile like this in the UI. The voice ID below is an **example only**; replace it with your own generated voice ID.
-
-| Field | Example value |
-|---|---|
-| Profile Name | `Cantonese` |
-| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
-| Model | `eleven_v4` |
-| Text Prefix | `[Cantonese] ` |
-| Language Code | `yue` |
-| Voice Stability | `1` |
-| Similarity Boost | `1` |
-| Style Exaggeration | `0` |
-| Speech Speed | `1` |
-| Enable Speaker Boost | off |
-
-Language locking comes from **Language Code = `yue`** (the correct mechanism). The `[Cantonese] ` prefix is an optional text hint, not an official ElevenLabs audio tag.
-
-`eleven_v4_turbo` can be used in place of `eleven_v4`. Those values match the original n8n workflow baseline; they live in the profile, not in the integration defaults.
-
-Then speak with the profile:
-
-```yaml
-service: tts.speak
-data:
-  entity_id: tts.elevenlabs_tagged_tts
-  media_player_entity_id: media_player.living_room_speaker
-  message: "今日天氣好好。"
-  options:
-    voice_profile: Cantonese
-```
 
 ### Per-call audio tags
 
@@ -131,6 +98,25 @@ data:
 ```
 
 ElevenLabs audio tags reference: <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.
+
+### Cantonese voice lock
+
+Create a profile like this in the UI (the voice ID below is an **example only**; replace it with your own generated voice ID), then use it with `voice_profile: Cantonese`:
+
+| Field | Example value |
+|---|---|
+| Profile Name | `Cantonese` |
+| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
+| Model | `eleven_v4` |
+| Text Prefix | `[Cantonese] ` |
+| Language Code | `yue` |
+| Voice Stability | `1` |
+| Similarity Boost | `1` |
+| Style Exaggeration | `0` |
+| Speech Speed | `1` |
+| Enable Speaker Boost | off |
+
+Language locking comes from **Language Code = `yue`** (the correct mechanism). The `[Cantonese] ` prefix is an optional text hint, not an official ElevenLabs audio tag. `eleven_v4_turbo` can be used in place of `eleven_v4`; those values match the original n8n workflow baseline and live in the profile, not in the integration defaults.
 
 ### Selecting a profile by voice name
 
@@ -152,7 +138,7 @@ When Assist passes the selected voice, the value is matched against profile name
 - `voice_profile` (optional): name of a saved voice profile.
 - `voice` (optional): ElevenLabs voice ID, or a profile name (matched case-insensitively).
 - `text_prefix` (optional): text prepended to this call's message; overrides the profile value. An empty string clears the profile prefix for that call.
-- `model_id` (optional): model ID; default `eleven_multilingual_v2`.
+- `model_id` (optional): model ID; default `eleven_v4`.
 - `stability`, `similarity_boost`, `style` (0.0–1.0), `speed` (0.25–4.0), `use_speaker_boost`, `apply_text_normalization` (`auto`, `on`, `off`).
 
 `language_code` is a profile setting only. When it is empty, the Home Assistant language passed to the TTS call is used.
@@ -196,7 +182,7 @@ logger:
 
 This project is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`. Thanks to the upstream author and contributors for the original integration, config and options flow, voice profile management and test suite.
 
-Version `1.0.0` is the initial fork release: domain `elevenlabs_tagged_tts`, profile *Text Prefix* with a per-call override, *Language Code*, the `eleven_v4` and `eleven_v4_turbo` fallback models, fixed `mp3_44100_128` output and case-insensitive profile matching.
+Version `1.0.0` is the initial fork release: domain `elevenlabs_tagged_tts`, profile *Text Prefix* with a per-call override, *Language Code*, the `eleven_v4` and `eleven_v4_turbo` fallback models, fixed `mp3_44100_128` output and case-insensitive profile matching. Version `1.0.1` changes the default model to `eleven_v4` and restructures the Usage section to lead with emotion audio tags.
 
 ## License
 

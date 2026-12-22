@@ -17,6 +17,7 @@ from custom_components.elevenlabs_tagged_tts.config_flow import (
     _map_profile_to_form_data,
 )
 from custom_components.elevenlabs_tagged_tts.const import (
+    DEFAULT_MODEL,
     DOMAIN,
     FALLBACK_MODELS,
 )
@@ -73,6 +74,10 @@ def test_fallback_models_include_v4_models() -> None:
     assert "eleven_v4" in FALLBACK_MODELS
     assert "eleven_v4_turbo" in FALLBACK_MODELS
     assert len(FALLBACK_MODELS) == 6
+
+
+def test_default_model_is_eleven_v4() -> None:
+    assert DEFAULT_MODEL == "eleven_v4"
 
 
 def test_supported_options_include_text_prefix(hass: HomeAssistant) -> None:
@@ -133,6 +138,7 @@ async def test_empty_or_absent_prefix_leaves_text_unchanged(hass, mock_client) -
     assert kwargs["text"] == "hello"
     # Per-call options still work when no profile is selected.
     assert kwargs["voice_settings"].speed == pytest.approx(2.0)
+    assert kwargs["model_id"] == "eleven_v4"
     assert kwargs["output_format"] == "mp3_44100_128"
 
 

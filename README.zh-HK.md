@@ -66,7 +66,7 @@ English documentation: [README.md](README.md).
 |---|---|---|
 | Profile Name | 唯一名稱，同時係 Assist 入面可揀嘅 voice | — |
 | Voice ID | ElevenLabs voice ID，必填（可用 *Get Voices* 搵） | 空白 |
-| Model | 從你帳戶揀，或自行輸入任何 model ID | `eleven_multilingual_v2` |
+| Model | 從你帳戶揀，或自行輸入任何 model ID | `eleven_v4` |
 | Text Prefix | 每句之前加嘅文字，原文照抄 | 空白 |
 | Language Code | API 語言覆寫，例如 `yue` | 空白 |
 | Voice Stability | 0.0–1.0 | `0.5` |
@@ -79,39 +79,6 @@ English documentation: [README.md](README.md).
 呢個 fork 之前建立嘅 profile 冇 *Text Prefix* 同 *Language Code*；佢哋照樣運作，編輯時兩個欄位預設空白。
 
 ## 用法
-
-### 粵語聲線鎖定
-
-喺 UI 建立一個咁樣嘅 profile。下面嘅 voice ID **只係例子**，請換成你自己 generated voice 嘅 ID。
-
-| 欄位 | 例子值 |
-|---|---|
-| Profile Name | `Cantonese` |
-| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
-| Model | `eleven_v4` |
-| Text Prefix | `[Cantonese] ` |
-| Language Code | `yue` |
-| Voice Stability | `1` |
-| Similarity Boost | `1` |
-| Style Exaggeration | `0` |
-| Speech Speed | `1` |
-| Enable Speaker Boost | off |
-
-語言鎖定靠 **Language Code = `yue`**（正確機制）。`[Cantonese] ` 前綴係可選文字提示，唔係官方 ElevenLabs audio tag。
-
-`eleven_v4_turbo` 可以代替 `eleven_v4`。呢啲數值跟返原本 n8n workflow baseline；佢哋存喺 profile 入面，唔會改動整合嘅預設值。
-
-然後用該 profile 講嘢：
-
-```yaml
-service: tts.speak
-data:
-  entity_id: tts.elevenlabs_tagged_tts
-  media_player_entity_id: media_player.living_room_speaker
-  message: "今日天氣好好。"
-  options:
-    voice_profile: Cantonese
-```
 
 ### 逐次呼叫 audio tag
 
@@ -131,6 +98,25 @@ data:
 ```
 
 ElevenLabs audio tag 參考：<https://elevenlabs.io/blog/elevenlabs-audio-tags-list>。
+
+### 粵語聲線鎖定
+
+喺 UI 建立一個咁樣嘅 profile（下面嘅 voice ID **只係例子**，請換成你自己 generated voice 嘅 ID），然後用 `voice_profile: Cantonese` 呼叫：
+
+| 欄位 | 例子值 |
+|---|---|
+| Profile Name | `Cantonese` |
+| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
+| Model | `eleven_v4` |
+| Text Prefix | `[Cantonese] ` |
+| Language Code | `yue` |
+| Voice Stability | `1` |
+| Similarity Boost | `1` |
+| Style Exaggeration | `0` |
+| Speech Speed | `1` |
+| Enable Speaker Boost | off |
+
+語言鎖定靠 **Language Code = `yue`**（正確機制）。`[Cantonese] ` 前綴係可選文字提示，唔係官方 ElevenLabs audio tag。`eleven_v4_turbo` 可以代替 `eleven_v4`；呢啲數值跟返原本 n8n workflow baseline，存喺 profile 入面，唔會改動整合嘅預設值。
 
 ### 用 voice 名揀 profile
 
@@ -152,7 +138,7 @@ Assist 傳入已揀 voice 時，個值會同 profile 名比對，忽略大小寫
 - `voice_profile`（可選）：已儲存 voice profile 嘅名。
 - `voice`（可選）：ElevenLabs voice ID，或 profile 名（忽略大小寫比對）。
 - `text_prefix`（可選）：喺今次呼叫嘅訊息前加文字；會蓋過 profile 值。傳空字串會清走該次呼叫嘅 profile 前綴。
-- `model_id`（可選）：model ID；預設 `eleven_multilingual_v2`。
+- `model_id`（可選）：model ID；預設 `eleven_v4`。
 - `stability`、`similarity_boost`、`style`（0.0–1.0）、`speed`（0.25–4.0）、`use_speaker_boost`、`apply_text_normalization`（`auto`、`on`、`off`）。
 
 `language_code` 只係 profile 設定。留空時會用傳入 TTS 呼叫嘅 Home Assistant 語言。
@@ -196,7 +182,7 @@ logger:
 
 本專案係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。多謝上游作者同貢獻者提供原本嘅整合、config 同 options flow、voice profile 管理同測試套件。
 
-版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。
+版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。版本 `1.0.1` 將預設 model 改做 `eleven_v4`，並重排用法一節，以情緒 audio tag 示例打頭。
 
 ## 授權
 
