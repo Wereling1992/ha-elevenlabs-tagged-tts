@@ -80,6 +80,14 @@ def test_default_model_is_eleven_v4() -> None:
     assert DEFAULT_MODEL == "eleven_v4"
 
 
+def test_supported_languages_include_cantonese() -> None:
+    from custom_components.elevenlabs_tagged_tts.tts import SUPPORT_LANGUAGES
+
+    assert "yue" in SUPPORT_LANGUAGES
+    for code in ("zh", "zh-Hant", "zh-HK", "zh-TW"):
+        assert code in SUPPORT_LANGUAGES
+
+
 def test_supported_options_include_text_prefix(hass: HomeAssistant) -> None:
     from custom_components.elevenlabs_tagged_tts.tts import ElevenLabsTTSProvider
 
