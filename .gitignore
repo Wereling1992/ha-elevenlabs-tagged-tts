@@ -121,3 +121,12 @@ dmypy.json
 PLAN.md
 STATUS.md
 REVIEW.md
+
+# Internal agent docs (not published)
+AGENTS.md
+NAVIGATION.md
+.agent/
+.github/copilot-instructions.md
+
+# Internal brand assets (not published)
+custom_components/elevenlabs_tagged_tts/brand/
