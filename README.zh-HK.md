@@ -1,3 +1,5 @@
+<img src="custom_components/elevenlabs_tagged_tts/brand/icon@2x.png" width="128" alt="ElevenLabs Tagged TTS icon">
+
 # ElevenLabs Tagged TTS
 
 Home Assistant 自定義整合，喺你喇叭講嘅每句前面加一個 ElevenLabs audio tag，所以同一把聲可以細聲講、大叫、笑、講慢啲或者轉口音。Tag 係控制「點演繹」，所以文字用咩語言都照樣有效：英文、日文、西班牙文，或者任何其他語言。每個 voice profile 有自己嘅前綴，亦可選填語言碼去指定送去 ElevenLabs 嘅語言提示。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。

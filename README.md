@@ -1,3 +1,5 @@
+<img src="custom_components/elevenlabs_tagged_tts/brand/icon@2x.png" width="128" alt="ElevenLabs Tagged TTS icon">
+
 # ElevenLabs Tagged TTS
 
 A Home Assistant custom integration that puts an ElevenLabs audio tag in front of whatever your speaker says, so one voice can whisper, shout, laugh, slow down or change accent. Tags direct how a line is performed, so they work in any language you write: English, Japanese, Spanish, or anything else. Each voice profile keeps its own prefix, and an optional language code overrides the language hint sent to ElevenLabs. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
