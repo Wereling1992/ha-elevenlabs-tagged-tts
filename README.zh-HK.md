@@ -94,16 +94,16 @@ data:
   message: "成績出咗喇。"
   options:
     voice: "YOUR_ELEVENLABS_VOICE_ID"
-    text_prefix: "[nervous] "
+    text_prefix: "[nervous]"
 ```
 
 Tag 係當文字送出，所以後面接咩語言都一樣：
 
 | 訊息 | Text Prefix | 效果 |
 |---|---|---|
-| `The results are in.` | `[nervous] ` | 講得猶豫 |
-| `試験は満点でした。` | `[excited] ` | 講得興奮 |
-| `Mañana empieza la fiesta.` | `[whispering] ` | 細細聲講 |
+| `The results are in.` | `[nervous]` | 講得猶豫 |
+| `試験は満点でした。` | `[excited]` | 講得興奮 |
+| `Mañana empieza la fiesta.` | `[whispering]` | 細細聲講 |
 
 逐次傳 `text_prefix` 只會覆寫嗰一則訊息嘅 profile 前綴；冇 profile 都用得。
 
@@ -130,10 +130,10 @@ Tag 同語言碼做唔同嘅事，所以一個 profile 可以兩樣都設。下�
 
 | Profile Name | Text Prefix | Language Code | 用途 |
 |---|---|---|---|
-| `Storyteller` | `[excited] ` | 空白 | 床邊故事、遊戲結果 |
-| `Calm narrator` | `[softly] ` | 空白 | 每晚朗讀、安靜時段 |
-| `Japanese host` | `[warmly] ` | `ja` | 日文廣播 |
-| `Spanish guide` | `[cheerfully] ` | `es` | 西班牙文廣播 |
+| `Storyteller` | `[excited]` | 空白 | 床邊故事、遊戲結果 |
+| `Calm narrator` | `[softly]` | 空白 | 每晚朗讀、安靜時段 |
+| `Japanese host` | `[warmly]` | `ja` | 日文廣播 |
+| `Spanish guide` | `[cheerfully]` | `es` | 西班牙文廣播 |
 
 之後用名呼叫：
 
@@ -147,7 +147,7 @@ data:
     voice_profile: "Calm narrator"
 ```
 
-**Language Code** 係真正鎖定語言嘅設定，經 ElevenLabs API 生效。前綴只係訊息前面嘅文字，所以 `[Japanese] ` 係提示、唔係官方 audio tag。`eleven_v4_turbo` 可以代替 `eleven_v4`。
+**Language Code** 係真正鎖定語言嘅設定，經 ElevenLabs API 生效。前綴只係訊息前面嘅文字，所以 `[Japanese]` 係提示、唔係官方 audio tag。`eleven_v4_turbo` 可以代替 `eleven_v4`。
 
 ### 用 voice 名揀 profile
 
