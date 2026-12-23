@@ -94,16 +94,16 @@ data:
   message: "The results are in."
   options:
     voice: "YOUR_ELEVENLABS_VOICE_ID"
-    text_prefix: "[nervous] "
+    text_prefix: "[nervous]"
 ```
 
 The tag is sent as text, so it does not care what language follows it:
 
 | Message | Text Prefix | Effect |
 |---|---|---|
-| `The results are in.` | `[nervous] ` | hesitant delivery |
-| `試験は満点でした。` | `[excited] ` | delighted delivery |
-| `Mañana empieza la fiesta.` | `[whispering] ` | hushed delivery |
+| `The results are in.` | `[nervous]` | hesitant delivery |
+| `試験は満点でした。` | `[excited]` | delighted delivery |
+| `Mañana empieza la fiesta.` | `[whispering]` | hushed delivery |
 
 A per-call `text_prefix` replaces the profile prefix for that one message, and it also works without a profile.
 
@@ -130,10 +130,10 @@ Tags and language codes do different jobs, so a profile can set both. The voice 
 
 | Profile Name | Text Prefix | Language Code | Use |
 |---|---|---|---|
-| `Storyteller` | `[excited] ` | empty | bedtime stories, game results |
-| `Calm narrator` | `[softly] ` | empty | nightly reading, quiet hours |
-| `Japanese host` | `[warmly] ` | `ja` | Japanese announcements |
-| `Spanish guide` | `[cheerfully] ` | `es` | Spanish announcements |
+| `Storyteller` | `[excited]` | empty | bedtime stories, game results |
+| `Calm narrator` | `[softly]` | empty | nightly reading, quiet hours |
+| `Japanese host` | `[warmly]` | `ja` | Japanese announcements |
+| `Spanish guide` | `[cheerfully]` | `es` | Spanish announcements |
 
 Then call one by name:
 
@@ -147,7 +147,7 @@ data:
     voice_profile: "Calm narrator"
 ```
 
-**Language Code** is the setting that pins the spoken language, through the ElevenLabs API. A prefix is only text in front of the message, so `[Japanese] ` is a hint, not an official audio tag. `eleven_v4_turbo` can be used in place of `eleven_v4`.
+**Language Code** is the setting that pins the spoken language, through the ElevenLabs API. A prefix is only text in front of the message, so `[Japanese]` is a hint, not an official audio tag. `eleven_v4_turbo` can be used in place of `eleven_v4`.
 
 ### Selecting a profile by voice name
 
