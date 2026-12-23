@@ -1,6 +1,6 @@
 # ElevenLabs Tagged TTS
 
-A Home Assistant custom integration that speaks through ElevenLabs with a text prefix per voice profile or per call, for example a language hint such as `[Cantonese] ` or an emotion audio tag such as `[excited] `, plus an optional language code override. ElevenLabs audio tags are for emotion and delivery, not language; language locking uses `language_code`, for example `yue`. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
+A Home Assistant custom integration that puts an ElevenLabs audio tag in front of whatever your speaker says, so one voice can whisper, shout, laugh, slow down or change accent. Tags direct how a line is performed, so they work in any language you write: English, Japanese, Spanish, or anything else. Each voice profile keeps its own prefix, and an optional language code overrides the language hint sent to ElevenLabs. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
@@ -16,8 +16,9 @@ Documentation is also available in [繁體中文](README.zh-HK.md).
 ## Features
 
 - **Prefix per voice profile**: every message sent through a profile starts with that profile's *Text Prefix*, copied exactly. Empty by default.
-- **Prefix per call**: a `text_prefix` option on `tts.speak` replaces the profile prefix for one call, so the same voice can switch between a `[Cantonese]` language hint and an `[excited]` emotion audio tag.
-- **Language code override**: an optional *Language Code* per profile, for example `yue` for Cantonese. Leave it empty to keep using the Home Assistant language, as before.
+- **Prefix per call**: a `text_prefix` option on `tts.speak` replaces the profile prefix for one call, so the same voice can be `[whispering]` for a bedtime line and `[excited]` for a game result.
+- **Any tag, in any language**: emotion, volume, pacing, reactions, accents and sound effects all work the same way. Tags are not a fixed list, and you can combine several, for example `[whispering, fearful]`.
+- **Language code override**: an optional *Language Code* per profile, for example `ja` or `es`. Leave it empty to keep using the Home Assistant language. Audio tags are performance direction, not language, so the two settings do different jobs.
 - **`eleven_v4` and `eleven_v4_turbo`**: added to the built-in fallback model list. Models returned by your account still appear in the dropdown, and any model ID can be typed in.
 - **Predictable audio**: every request asks for `mp3_44100_128` and returns `("mp3", audio_bytes)`, so the media player always gets the same format.
 - **Profile by voice name**: a `voice` value that matches a profile name, ignoring case and surrounding spaces, selects that profile. Raw voice IDs are passed through untouched.
@@ -69,7 +70,7 @@ To add or edit voices, open **Settings → Devices & Services → ElevenLabs Tag
 | Voice ID | ElevenLabs voice ID, required (use *Get Voices* to find one) | empty |
 | Model | Picked from your account, or any model ID typed in | `eleven_v4` |
 | Text Prefix | Text added before every message, copied exactly | empty |
-| Language Code | API language override, e.g. `yue` | empty |
+| Language Code | API language override, e.g. `ja` | empty |
 | Voice Stability | 0.0–1.0 | `0.5` |
 | Similarity Boost | 0.0–1.0 | `0.75` |
 | Style Exaggeration | 0.0–1.0 | `0.0` |
@@ -83,45 +84,74 @@ Profiles created before this fork have no *Text Prefix* or *Language Code*; they
 
 ### Per-call audio tags
 
-Official ElevenLabs audio tags control emotion and delivery (for example `[excited]`, `[whispering]`, `[sad]`), not language; see the official list below.
-
-A per-call `text_prefix` replaces the profile prefix for that one message. It also works without a profile:
+An audio tag is a bracketed cue in plain words, placed before the words it affects. ElevenLabs reads it as performance direction: the emotion carries forward until the next tag, and several tags can be layered in one pair of brackets.
 
 ```yaml
 service: tts.speak
 data:
   entity_id: tts.elevenlabs_tagged_tts
   media_player_entity_id: media_player.living_room_speaker
-  message: "好嘢！"
+  message: "The results are in."
   options:
     voice: "YOUR_ELEVENLABS_VOICE_ID"
-    text_prefix: "[excited] "
+    text_prefix: "[nervous] "
 ```
 
-ElevenLabs audio tags reference: <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.
+The tag is sent as text, so it does not care what language follows it:
 
-### Cantonese voice lock
+| Message | Text Prefix | Effect |
+|---|---|---|
+| `The results are in.` | `[nervous] ` | hesitant delivery |
+| `試験は満点でした。` | `[excited] ` | delighted delivery |
+| `Mañana empieza la fiesta.` | `[whispering] ` | hushed delivery |
 
-Create a profile like this in the UI (the voice ID below is an **example only**; replace it with your own generated voice ID), then use it with `voice_profile: Cantonese`:
+A per-call `text_prefix` replaces the profile prefix for that one message, and it also works without a profile.
 
-| Field | Example value |
-|---|---|
-| Profile Name | `Cantonese` |
-| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
-| Model | `eleven_v4` |
-| Text Prefix | `[Cantonese] ` |
-| Language Code | `yue` |
-| Voice Stability | `1` |
-| Similarity Boost | `1` |
-| Style Exaggeration | `0` |
-| Speech Speed | `1` |
-| Enable Speaker Boost | off |
+### Audio tag categories
 
-Language locking comes from **Language Code = `yue`** (the correct mechanism). The `[Cantonese] ` prefix is an optional text hint, not an official ElevenLabs audio tag. `eleven_v4_turbo` can be used in place of `eleven_v4`; those values match the original n8n workflow baseline and live in the profile, not in the integration defaults.
+| Category | Examples | What it changes |
+|---|---|---|
+| Emotion | `[excited]`, `[sad]`, `[nervous]` | the mood of the line |
+| Volume and delivery | `[whispers]`, `[shouts]`, `[softly]` | how loud or intense it sounds |
+| Pacing | `[long pause]`, `[rushed]` | speed and timing |
+| Reactions | `[laughs]`, `[sighs]` | added vocal reactions |
+| Accent | `[British accent]`, `[American accent]` | the way words are pronounced |
+| Sound effects | `[door slams]`, `[gunshot]` | background sound |
+
+Tags are not restricted to this list. Write your own in natural language, or combine qualities such as `[whispering, playful]`.
+
+Tags work on `eleven_v4`, `eleven_v4_turbo` and `eleven_v3`. On older models the bracketed text is sent as ordinary words.
+
+Full reference: <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.
+
+### Example profiles
+
+Tags and language codes do different jobs, so a profile can set both. The voice ID below is an **example only**; use your own.
+
+| Profile Name | Text Prefix | Language Code | Use |
+|---|---|---|---|
+| `Storyteller` | `[excited] ` | empty | bedtime stories, game results |
+| `Calm narrator` | `[softly] ` | empty | nightly reading, quiet hours |
+| `Japanese host` | `[warmly] ` | `ja` | Japanese announcements |
+| `Spanish guide` | `[cheerfully] ` | `es` | Spanish announcements |
+
+Then call one by name:
+
+```yaml
+service: tts.speak
+data:
+  entity_id: tts.elevenlabs_tagged_tts
+  media_player_entity_id: media_player.kitchen_speaker
+  message: "Dinner is ready."
+  options:
+    voice_profile: "Calm narrator"
+```
+
+**Language Code** is the setting that pins the spoken language, through the ElevenLabs API. A prefix is only text in front of the message, so `[Japanese] ` is a hint, not an official audio tag. `eleven_v4_turbo` can be used in place of `eleven_v4`.
 
 ### Selecting a profile by voice name
 
-When Assist passes the selected voice, the value is matched against profile names ignoring case and surrounding spaces, so `voice: CANTONESE` selects a profile named `Cantonese`. A value that matches no profile name is treated as an ElevenLabs voice ID and sent unchanged.
+When Assist passes the selected voice, the value is matched against profile names ignoring case and surrounding spaces, so `voice: STORYTELLER` selects a profile named `Storyteller`. A value that matches no profile name is treated as an ElevenLabs voice ID and sent unchanged.
 
 ### Precedence
 
@@ -154,7 +184,7 @@ Returns the voices on your ElevenLabs account. Run it from **Developer Tools →
 service: elevenlabs_tagged_tts.get_voices
 data:
   voice_type: generated
-  search_text: "cantonese"
+  search_text: "narrator"
 ```
 
 `voice_type` accepts `premade`, `cloned`, `generated` or `professional`.
@@ -162,6 +192,7 @@ data:
 ## Troubleshooting
 
 - **HTTP 402 on every call**: free ElevenLabs accounts cannot use `premade`, `professional` or library-cloned voices through the API, so the call fails with `paid_plan_required`. This includes the default voice `21m00Tcm4TlvDq8ikWAM` (Rachel). Create a voice with **Voice Design** (category `generated`), then look for `"category": "generated"` in the `get_voices` output and use that voice ID in your profile.
+- **Tag read aloud as words**: the profile model does not support audio tags. Use `eleven_v4`, `eleven_v4_turbo` or `eleven_v3`.
 - **Tags appear in the Assist chat reply**: the injected prefix is part of the text sent to the TTS engine, so it can also show up in the response text. Expected behaviour.
 - **Changed speed or model is ignored**: when a profile is selected, per-call `speed`, `stability`, `model_id` and similar options are ignored. Only `text_prefix` is an exception.
 - **Voice ID plays the wrong voice**: only profile names are compared case-insensitively; voice IDs are case-sensitive and sent exactly as typed.

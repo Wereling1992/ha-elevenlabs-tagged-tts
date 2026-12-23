@@ -1,6 +1,6 @@
 # ElevenLabs Tagged TTS
 
-Home Assistant 自定義整合，透過 ElevenLabs 語音講嘢，可以為每個 voice profile 或每次呼叫加文字前綴（例如語言提示 `[Cantonese] ` 或情緒 audio tag `[excited] `），另可選語言碼覆寫。ElevenLabs audio tag 係用嚟標示情緒／表演方式，唔係語言；語言鎖定靠 `language_code`，例如 `yue`。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
+Home Assistant 自定義整合，喺你喇叭講嘅每句前面加一個 ElevenLabs audio tag，所以同一把聲可以細聲講、大叫、笑、講慢啲或者轉口音。Tag 係控制「點演繹」，所以文字用咩語言都照樣有效：英文、日文、西班牙文，或者任何其他語言。每個 voice profile 有自己嘅前綴，亦可選填語言碼去指定送去 ElevenLabs 嘅語言提示。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
@@ -16,8 +16,9 @@ English documentation: [README.md](README.md).
 ## 功能
 
 - **每個 voice profile 一個前綴**：經 profile 講嘅每一句，開頭都會加該 profile 嘅 *Text Prefix*，原文照抄。預設留空。
-- **逐次呼叫前綴**：`tts.speak` 嘅 `text_prefix` 選項會蓋過 profile 前綴，只用喺嗰次呼叫，所以同一把聲可以一句 `[Cantonese]` 語言提示、一句 `[excited]` 情緒 audio tag。
-- **語言碼覆寫**：每個 profile 可選填 *Language Code*，例如粵語用 `yue`。留空就照舊用 Home Assistant 嘅語言。
+- **逐次呼叫前綴**：`tts.speak` 嘅 `text_prefix` 選項會蓋過 profile 前綴，只用喺嗰次呼叫，所以同一把聲可以床邊故事用 `[whispering]`、講遊戲結果用 `[excited]`。
+- **任何 tag、任何語言**：情緒、音量、節奏、反應聲、口音同音效全部同一種用法。Tag 唔係固定清單，亦可以疊用好幾個，例如 `[whispering, fearful]`。
+- **語言碼覆寫**：每個 profile 可選填 *Language Code*，例如 `ja` 或 `es`。留空就照舊用 Home Assistant 嘅語言。Audio tag 係表演指示、唔係語言，兩個設定各有各做。
 - **`eleven_v4` 同 `eleven_v4_turbo`**：已加入內建備用 model 清單。你帳戶實際有嘅 model 一樣會出現喺下拉選單，亦可以自己輸入任何 model ID。
 - **固定音訊格式**：每次請求都指定 `mp3_44100_128`，回傳 `("mp3", audio_bytes)`，media player 收到嘅格式一致。
 - **用 voice 名揀 profile**：`voice` 值如果同 profile 名對得上（忽略大小寫同前後空格）就會揀用該 profile。原始 voice ID 原封不動傳出去。
@@ -69,7 +70,7 @@ English documentation: [README.md](README.md).
 | Voice ID | ElevenLabs voice ID，必填（可用 *Get Voices* 搵） | 空白 |
 | Model | 從你帳戶揀，或自行輸入任何 model ID | `eleven_v4` |
 | Text Prefix | 每句之前加嘅文字，原文照抄 | 空白 |
-| Language Code | API 語言覆寫，例如 `yue` | 空白 |
+| Language Code | API 語言覆寫，例如 `ja` | 空白 |
 | Voice Stability | 0.0–1.0 | `0.5` |
 | Similarity Boost | 0.0–1.0 | `0.75` |
 | Style Exaggeration | 0.0–1.0 | `0.0` |
@@ -83,45 +84,74 @@ English documentation: [README.md](README.md).
 
 ### 逐次呼叫 audio tag
 
-官方 ElevenLabs audio tag 係控制情緒／語氣（例如 `[excited]`、`[whispering]`、`[sad]`），唔係語言；官方清單見下面。
-
-逐次傳 `text_prefix` 只會覆寫嗰一則訊息嘅 profile 前綴；冇 profile 都用得：
+Audio tag 就係用方括號包住、用普通文字寫嘅指示，放喺受影響嘅字之前。ElevenLabs 會當佢係表演指示：情緒會一直延續到下一 tag，同一個括號入面亦可以疊幾層。
 
 ```yaml
 service: tts.speak
 data:
   entity_id: tts.elevenlabs_tagged_tts
   media_player_entity_id: media_player.living_room_speaker
-  message: "好嘢！"
+  message: "成績出咗喇。"
   options:
     voice: "YOUR_ELEVENLABS_VOICE_ID"
-    text_prefix: "[excited] "
+    text_prefix: "[nervous] "
 ```
 
-ElevenLabs audio tag 參考：<https://elevenlabs.io/blog/elevenlabs-audio-tags-list>。
+Tag 係當文字送出，所以後面接咩語言都一樣：
 
-### 粵語聲線鎖定
+| 訊息 | Text Prefix | 效果 |
+|---|---|---|
+| `The results are in.` | `[nervous] ` | 講得猶豫 |
+| `試験は満点でした。` | `[excited] ` | 講得興奮 |
+| `Mañana empieza la fiesta.` | `[whispering] ` | 細細聲講 |
 
-喺 UI 建立一個咁樣嘅 profile（下面嘅 voice ID **只係例子**，請換成你自己 generated voice 嘅 ID），然後用 `voice_profile: Cantonese` 呼叫：
+逐次傳 `text_prefix` 只會覆寫嗰一則訊息嘅 profile 前綴；冇 profile 都用得。
 
-| 欄位 | 例子值 |
-|---|---|
-| Profile Name | `Cantonese` |
-| Voice ID | `YOUR_GENERATED_VOICE_ID` *(example only)* |
-| Model | `eleven_v4` |
-| Text Prefix | `[Cantonese] ` |
-| Language Code | `yue` |
-| Voice Stability | `1` |
-| Similarity Boost | `1` |
-| Style Exaggeration | `0` |
-| Speech Speed | `1` |
-| Enable Speaker Boost | off |
+### Tag 類別
 
-語言鎖定靠 **Language Code = `yue`**（正確機制）。`[Cantonese] ` 前綴係可選文字提示，唔係官方 ElevenLabs audio tag。`eleven_v4_turbo` 可以代替 `eleven_v4`；呢啲數值跟返原本 n8n workflow baseline，存喺 profile 入面，唔會改動整合嘅預設值。
+| 類別 | 例子 | 改變啲咩 |
+|---|---|---|
+| 情緒 | `[excited]`、`[sad]`、`[nervous]` | 成句嘅心情 |
+| 音量同演出 | `[whispers]`、`[shouts]`、`[softly]` | 幾大聲、幾用力 |
+| 節奏 | `[long pause]`、`[rushed]` | 速度同停頓 |
+| 反應聲 | `[laughs]`、`[sighs]` | 加插笑聲、嘆氣 |
+| 口音 | `[British accent]`、`[American accent]` | 讀字嘅口音 |
+| 音效 | `[door slams]`、`[gunshot]` | 背景聲 |
+
+Tag 唔限於呢個清單。你可以用自然語言自己寫，或者疊埋幾種特質，例如 `[whispering, playful]`。
+
+Tag 支援 `eleven_v4`、`eleven_v4_turbo` 同 `eleven_v3`。舊 model 會將方括號入面嘅字當普通文字讀出。
+
+完整參考：<https://elevenlabs.io/blog/elevenlabs-audio-tags-list>。
+
+### Profile 例子
+
+Tag 同語言碼做唔同嘅事，所以一個 profile 可以兩樣都設。下面嘅 voice ID **只係例子**，請用你自己嘅。
+
+| Profile Name | Text Prefix | Language Code | 用途 |
+|---|---|---|---|
+| `Storyteller` | `[excited] ` | 空白 | 床邊故事、遊戲結果 |
+| `Calm narrator` | `[softly] ` | 空白 | 每晚朗讀、安靜時段 |
+| `Japanese host` | `[warmly] ` | `ja` | 日文廣播 |
+| `Spanish guide` | `[cheerfully] ` | `es` | 西班牙文廣播 |
+
+之後用名呼叫：
+
+```yaml
+service: tts.speak
+data:
+  entity_id: tts.elevenlabs_tagged_tts
+  media_player_entity_id: media_player.kitchen_speaker
+  message: "Dinner is ready."
+  options:
+    voice_profile: "Calm narrator"
+```
+
+**Language Code** 係真正鎖定語言嘅設定，經 ElevenLabs API 生效。前綴只係訊息前面嘅文字，所以 `[Japanese] ` 係提示、唔係官方 audio tag。`eleven_v4_turbo` 可以代替 `eleven_v4`。
 
 ### 用 voice 名揀 profile
 
-Assist 傳入已揀 voice 時，個值會同 profile 名比對，忽略大小寫同前後空格，所以 `voice: CANTONESE` 會揀到名為 `Cantonese` 嘅 profile。對唔上任何 profile 名就會當係 ElevenLabs voice ID，原封不動傳出。
+Assist 傳入已揀 voice 時，個值會同 profile 名比對，忽略大小寫同前後空格，所以 `voice: STORYTELLER` 會揀到名為 `Storyteller` 嘅 profile。對唔上任何 profile 名就會當係 ElevenLabs voice ID，原封不動傳出。
 
 ### 優先次序
 
@@ -154,7 +184,7 @@ Assist 傳入已揀 voice 時，個值會同 profile 名比對，忽略大小寫
 service: elevenlabs_tagged_tts.get_voices
 data:
   voice_type: generated
-  search_text: "cantonese"
+  search_text: "narrator"
 ```
 
 `voice_type` 可填 `premade`、`cloned`、`generated` 或 `professional`。
@@ -162,6 +192,7 @@ data:
 ## 故障排除
 
 - **每次呼叫都 402**：ElevenLabs 免費帳戶唔可以用 API 叫 `premade`、`professional` 或 library clone 出嚟嘅聲線，會回 `paid_plan_required`。連預設 voice `21m00Tcm4TlvDq8ikWAM`（Rachel）都包括在內。用 **Voice Design** 建立聲線（category `generated`），喺 `get_voices` 輸出搵 `"category": "generated"`，然後喺 profile 用嗰個 voice ID。
+- **Tag 被當文字讀出**：profile 用嘅 model 唔支援 audio tag。請用 `eleven_v4`、`eleven_v4_turbo` 或 `eleven_v3`。
 - **Assist 對話見到 tag**：注入嘅前綴本身就係送去 TTS engine 嘅文字，所以 Assist 回應文字都可能見到。屬預期行為。
 - **改咗 speed 或 model 冇效**：揀咗 profile 時，逐次嘅 `speed`、`stability`、`model_id` 等會被忽略。只有 `text_prefix` 例外。
 - **Voice ID 出錯聲**：只有 profile 名會忽略大小寫比對；voice ID 區分大小寫，會原樣送出。
