@@ -3,6 +3,7 @@
 A Home Assistant custom integration that speaks through ElevenLabs with a text prefix per voice profile or per call, for example a language hint such as `[Cantonese] ` or an emotion audio tag such as `[excited] `, plus an optional language code override. ElevenLabs audio tags are for emotion and delivery, not language; language locking uses `language_code`, for example `yue`. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-elevenlabs-tagged-tts)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
 [![License](https://img.shields.io/github/license/Wereling1992/ha-elevenlabs-tagged-tts.svg)](LICENSE)
 
@@ -178,12 +179,12 @@ logger:
     elevenlabs: debug
 ```
 
-## Fork Credit
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Credits
 
 This project is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`. Thanks to the upstream author and contributors for the original integration, config and options flow, voice profile management and test suite.
 
 Version `1.0.0` is the initial fork release: domain `elevenlabs_tagged_tts`, profile *Text Prefix* with a per-call override, *Language Code*, the `eleven_v4` and `eleven_v4_turbo` fallback models, fixed `mp3_44100_128` output and case-insensitive profile matching. Version `1.0.1` changes the default model to `eleven_v4` and restructures the Usage section to lead with emotion audio tags.
-
-## License
-
-MIT. See [LICENSE](LICENSE).

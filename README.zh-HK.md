@@ -3,6 +3,7 @@
 Home Assistant 自定義整合，透過 ElevenLabs 語音講嘢，可以為每個 voice profile 或每次呼叫加文字前綴（例如語言提示 `[Cantonese] ` 或情緒 audio tag `[excited] `），另可選語言碼覆寫。ElevenLabs audio tag 係用嚟標示情緒／表演方式，唔係語言；語言鎖定靠 `language_code`，例如 `yue`。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-elevenlabs-tagged-tts)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/releases)
 [![License](https://img.shields.io/github/license/Wereling1992/ha-elevenlabs-tagged-tts.svg)](LICENSE)
 
@@ -178,12 +179,12 @@ logger:
     elevenlabs: debug
 ```
 
-## Fork 來源
+## 授權
+
+MIT，見 [LICENSE](LICENSE)。
+
+## 鳴謝
 
 本專案係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。多謝上游作者同貢獻者提供原本嘅整合、config 同 options flow、voice profile 管理同測試套件。
 
 版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。版本 `1.0.1` 將預設 model 改做 `eleven_v4`，並重排用法一節，以情緒 audio tag 示例打頭。
-
-## 授權
-
-MIT，見 [LICENSE](LICENSE)。
