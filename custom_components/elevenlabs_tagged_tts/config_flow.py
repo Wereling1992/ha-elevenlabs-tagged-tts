@@ -25,16 +25,14 @@ from homeassistant.helpers.selector import (
 
 from . import api_key_unique_id
 from .const import (
+    ALLOWED_MODELS,
     ATTR_TEXT_PREFIX,
     CONF_LANGUAGE_CODE,
     DEFAULT_APPLY_TEXT_NORMALIZATION,
     DEFAULT_MODEL,
     DEFAULT_SIMILARITY_BOOST,
-    DEFAULT_SPEED,
     DEFAULT_STABILITY,
-    DEFAULT_STYLE,
     DEFAULT_TEXT_PREFIX,
-    DEFAULT_USE_SPEAKER_BOOST,
     DOMAIN,
     FALLBACK_MODELS,
 )
@@ -45,23 +43,20 @@ VOICE_ID_KEY = "Voice ID"
 MODEL_KEY = "Model"
 STABILITY_KEY = "Voice Stability (0.0-1.0)"
 SIMILARITY_KEY = "Similarity Boost (0.0-1.0)"
-STYLE_KEY = "Style Exaggeration (0.0-1.0)"
-SPEED_KEY = "Speech Speed (0.25-4.0)"
-SPEAKER_BOOST_KEY = "Enable Speaker Boost"
 APPLY_TEXT_NORMALIZATION_KEY = "Apply Text Normalization"
 TEXT_PREFIX_KEY = "Text Prefix"
 LANGUAGE_CODE_KEY = "Language Code"
 
 def _map_form_data_to_profile(user_input: dict[str, Any]) -> dict[str, Any]:
     """Map form data with friendly keys back to profile data with standard keys."""
+    model_id = user_input.get(MODEL_KEY, DEFAULT_MODEL)
+    if model_id not in ALLOWED_MODELS:
+        model_id = DEFAULT_MODEL
     return {
         "voice": user_input.get(VOICE_ID_KEY, ""),
-        "model_id": user_input.get(MODEL_KEY, DEFAULT_MODEL),
+        "model_id": model_id,
         "stability": user_input.get(STABILITY_KEY, DEFAULT_STABILITY),
         "similarity_boost": user_input.get(SIMILARITY_KEY, DEFAULT_SIMILARITY_BOOST),
-        "style": user_input.get(STYLE_KEY, DEFAULT_STYLE),
-        "speed": user_input.get(SPEED_KEY, DEFAULT_SPEED),
-        "use_speaker_boost": user_input.get(SPEAKER_BOOST_KEY, DEFAULT_USE_SPEAKER_BOOST),
         "apply_text_normalization": user_input.get(APPLY_TEXT_NORMALIZATION_KEY, DEFAULT_APPLY_TEXT_NORMALIZATION),
         ATTR_TEXT_PREFIX: user_input.get(TEXT_PREFIX_KEY, DEFAULT_TEXT_PREFIX),
         CONF_LANGUAGE_CODE: user_input.get(LANGUAGE_CODE_KEY, ""),
@@ -69,15 +64,15 @@ def _map_form_data_to_profile(user_input: dict[str, Any]) -> dict[str, Any]:
 
 def _map_profile_to_form_data(profile_name: str, profile_data: dict[str, Any]) -> dict[str, Any]:
     """Map profile data with standard keys to form data with friendly keys."""
+    model_id = profile_data.get("model_id", DEFAULT_MODEL)
+    if model_id not in ALLOWED_MODELS:
+        model_id = DEFAULT_MODEL
     return {
         PROFILE_NAME_KEY: profile_name,
         VOICE_ID_KEY: profile_data.get("voice", ""),
-        MODEL_KEY: profile_data.get("model_id", DEFAULT_MODEL),
+        MODEL_KEY: model_id,
         STABILITY_KEY: profile_data.get("stability", DEFAULT_STABILITY),
         SIMILARITY_KEY: profile_data.get("similarity_boost", DEFAULT_SIMILARITY_BOOST),
-        STYLE_KEY: profile_data.get("style", DEFAULT_STYLE),
-        SPEED_KEY: profile_data.get("speed", DEFAULT_SPEED),
-        SPEAKER_BOOST_KEY: profile_data.get("use_speaker_boost", DEFAULT_USE_SPEAKER_BOOST),
         APPLY_TEXT_NORMALIZATION_KEY: profile_data.get("apply_text_normalization", DEFAULT_APPLY_TEXT_NORMALIZATION),
         TEXT_PREFIX_KEY: profile_data.get(ATTR_TEXT_PREFIX, DEFAULT_TEXT_PREFIX),
         LANGUAGE_CODE_KEY: profile_data.get(CONF_LANGUAGE_CODE, ""),
@@ -120,15 +115,18 @@ async def async_get_tts_models(hass: HomeAssistant, entry: ConfigEntry) -> list[
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Could not fetch ElevenLabs models, using fallback list: %s", err)
         return list(FALLBACK_MODELS)
-    model_ids = [m.model_id for m in models if m.can_do_text_to_speech]
+    api_model_ids = {m.model_id for m in models if m.can_do_text_to_speech}
+    model_ids = [mid for mid in ALLOWED_MODELS if mid in api_model_ids]
     return model_ids or list(FALLBACK_MODELS)
 
 
 def _profile_schema(defaults: dict[str, Any], model_ids: list[str]) -> vol.Schema:
     """Build the add/edit profile form schema."""
     model_default = defaults[MODEL_KEY]
+    if model_default not in ALLOWED_MODELS:
+        model_default = DEFAULT_MODEL
+    model_ids = [mid for mid in model_ids if mid in ALLOWED_MODELS] or list(ALLOWED_MODELS)
     if model_default not in model_ids:
-        # Keep a stored (possibly deprecated) model selectable
         model_ids = [model_default, *model_ids]
     return vol.Schema({
         vol.Required(PROFILE_NAME_KEY, default=defaults[PROFILE_NAME_KEY]): str,
@@ -136,7 +134,7 @@ def _profile_schema(defaults: dict[str, Any], model_ids: list[str]) -> vol.Schem
         vol.Optional(MODEL_KEY, default=model_default): SelectSelector(
             SelectSelectorConfig(
                 options=model_ids,
-                custom_value=True,
+                custom_value=False,
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
@@ -146,13 +144,6 @@ def _profile_schema(defaults: dict[str, Any], model_ids: list[str]) -> vol.Schem
         vol.Optional(SIMILARITY_KEY, default=defaults[SIMILARITY_KEY]): vol.All(
             vol.Coerce(float), vol.Range(min=0, max=1)
         ),
-        vol.Optional(STYLE_KEY, default=defaults[STYLE_KEY]): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=1)
-        ),
-        vol.Optional(SPEED_KEY, default=defaults[SPEED_KEY]): vol.All(
-            vol.Coerce(float), vol.Range(min=0.25, max=4.0)
-        ),
-        vol.Optional(SPEAKER_BOOST_KEY, default=defaults[SPEAKER_BOOST_KEY]): bool,
         vol.Optional(
             APPLY_TEXT_NORMALIZATION_KEY, default=defaults[APPLY_TEXT_NORMALIZATION_KEY]
         ): vol.In(["on", "off", "auto"]),

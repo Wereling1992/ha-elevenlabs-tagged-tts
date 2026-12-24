@@ -15,17 +15,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    ALLOWED_MODELS,
     ATTR_TEXT_PREFIX,
     CONF_LANGUAGE_CODE,
     DEFAULT_APPLY_TEXT_NORMALIZATION,
     DEFAULT_MODEL,
     DEFAULT_OUTPUT_FORMAT,
     DEFAULT_SIMILARITY_BOOST,
-    DEFAULT_SPEED,
     DEFAULT_STABILITY,
-    DEFAULT_STYLE,
     DEFAULT_TEXT_PREFIX,
-    DEFAULT_USE_SPEAKER_BOOST,
     DOMAIN,
     TTS_TIMEOUT,
 )
@@ -58,7 +56,7 @@ def _merge_options(
 
     defaults:     integration-wide defaults (always contains every key)
     profile:      the selected voice profile's settings, or None if no profile was used
-    call_options: options passed in the tts.speak call, e.g. {"speed": 1.2}
+    call_options: options passed in the tts.speak call, e.g. {"stability": 0.8}
                   (when a profile is used, voice/voice_profile are already stripped)
     """
     # Preserves the original behaviour: a profile wins outright and per-call
@@ -139,9 +137,6 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
             "model_id", 
             "stability",
             "similarity_boost",
-            "style",
-            "speed",
-            "use_speaker_boost",
             "apply_text_normalization",
             ATTR_TEXT_PREFIX,
         ]
@@ -154,9 +149,6 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
             "model_id": DEFAULT_MODEL,
             "stability": DEFAULT_STABILITY,
             "similarity_boost": DEFAULT_SIMILARITY_BOOST,
-            "style": DEFAULT_STYLE,
-            "speed": DEFAULT_SPEED,
-            "use_speaker_boost": DEFAULT_USE_SPEAKER_BOOST,
             "apply_text_normalization": DEFAULT_APPLY_TEXT_NORMALIZATION,
         }
 
@@ -252,19 +244,20 @@ class ElevenLabsTTSProvider(TextToSpeechEntity):
 
         voice_id = merged_options["voice"]
         model_id = merged_options["model_id"]
+        if model_id not in ALLOWED_MODELS:
+            _LOGGER.warning(
+                "Model %r is not supported by this integration, falling back to %s",
+                model_id,
+                DEFAULT_MODEL,
+            )
+            model_id = DEFAULT_MODEL
         stability = merged_options["stability"]
         similarity_boost = merged_options["similarity_boost"]
-        style = merged_options["style"]
-        speed = merged_options["speed"]
-        use_speaker_boost = merged_options["use_speaker_boost"]
         apply_text_normalization = merged_options["apply_text_normalization"]
         
         voice_settings = VoiceSettings(
             stability=stability,
             similarity_boost=similarity_boost,
-            style=style,
-            use_speaker_boost=use_speaker_boost,
-            speed=speed,
         )
         
         convert_params = {

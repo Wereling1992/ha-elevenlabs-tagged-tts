@@ -7,11 +7,11 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.elevenlabs_tagged_tts import api_key_unique_id
 from custom_components.elevenlabs_tagged_tts.config_flow import MODEL_KEY
-from custom_components.elevenlabs_tagged_tts.const import DOMAIN
+from custom_components.elevenlabs_tagged_tts.const import ALLOWED_MODELS, DOMAIN
 
 PROFILE = {
     "voice": "voice123",
-    "model_id": "eleven_multilingual_v2",
+    "model_id": "eleven_v4",
     "stability": 0.3,
     "similarity_boost": 0.75,
     "style": 0.0,
@@ -70,14 +70,14 @@ async def _setup(hass, profiles=None):
     return entry
 
 
-async def test_tts_profile_sends_language_code_for_multilingual(hass, mock_client) -> None:
+async def test_tts_profile_sends_language_code(hass, mock_client) -> None:
     await _setup(hass, {"Narrator": PROFILE})
     entity = hass.data["tts"].get_entity("tts.elevenlabs_tagged_tts")
     audio = await entity.async_get_tts_audio("hello", "en", {"voice": "Narrator"})
     assert audio == ("mp3", b"abcdef")
     kwargs = mock_client.last_convert_kwargs
     assert kwargs["voice_id"] == "voice123"
-    assert kwargs["model_id"] == "eleven_multilingual_v2"
+    assert kwargs["model_id"] == "eleven_v4"
     assert kwargs["language_code"] == "en"
 
 
@@ -91,15 +91,18 @@ async def test_tts_sends_language_code_for_v3(hass, mock_client) -> None:
 async def test_options_model_dropdown_and_rename(hass, mock_client) -> None:
     entry = await _setup(hass, {"Narrator": PROFILE, "Other": {**PROFILE, "voice": "voice123"}})
 
-    # Model selector is populated from the API (TTS-capable only) plus the stored model
+    # Model selector only offers ALLOWED_MODELS (API results filtered, no free text)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"action": "modify_profile"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"selected_profile": "Narrator"})
     assert result["step_id"] == "edit_profile"
     selector = next(v for k, v in result["data_schema"].schema.items() if k == MODEL_KEY)
     options = selector.config["options"]
-    assert "eleven_v3" in options and "eleven_english_sts_v2" not in options
-    assert "eleven_multilingual_v2" in options
+    assert options == ["eleven_v4", "eleven_v3"]
+    assert set(options) <= set(ALLOWED_MODELS)
+    assert not selector.config.get("custom_value")
+    assert "eleven_english_sts_v2" not in options
+    assert "eleven_multilingual_v2" not in options
 
     # Rename + change voice ID; old code matched by voice ID and corrupted "Other"
     form = {k.schema: (k.default() if callable(k.default) else None) for k in result["data_schema"].schema}

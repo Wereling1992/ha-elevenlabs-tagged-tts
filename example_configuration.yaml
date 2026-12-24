@@ -33,11 +33,9 @@ automation:
           media_player_entity_id: media_player.living_room_speaker
           options:
             voice: "{{ voices_data.voices[0].voice_id if voices_data.voices else '21m00Tcm4TlvDq8ikWAM' }}"
-            model_id: "eleven_multilingual_v2"
+            model_id: "eleven_v4"
             stability: 0.7
             similarity_boost: 0.8
-            style: 0.2
-            use_speaker_boost: true
 
   - alias: "Smart Voice Selection Example"
     trigger:
@@ -61,8 +59,6 @@ automation:
             voice: "{{ filtered_voices.voices[0].voice_id if filtered_voices.voices else '21m00Tcm4TlvDq8ikWAM' }}"
             stability: "{{ trigger.event.data.stability | default(0.5) }}"
             similarity_boost: "{{ trigger.event.data.similarity_boost | default(0.75) }}"
-            style: "{{ trigger.event.data.style | default(0.0) }}"
-            use_speaker_boost: "{{ trigger.event.data.use_speaker_boost | default(true) }}"
 
 # Example script to demonstrate usage
 script:
@@ -86,8 +82,6 @@ script:
             voice: "{{ morning_voices.voices[0].voice_id if morning_voices.voices else '21m00Tcm4TlvDq8ikWAM' }}"
             stability: 0.6
             similarity_boost: 0.8
-            style: 0.1
-            use_speaker_boost: true
 
   announce_to_all_rooms:
     alias: "Announce to All Rooms"
@@ -107,7 +101,6 @@ script:
           options:
             voice: "{{ announcement_voices.voices[0].voice_id if announcement_voices.voices else '21m00Tcm4TlvDq8ikWAM' }}"
             stability: 0.8
-            style: 0.2
       
       # Announce to kitchen
       - service: tts.speak
@@ -118,7 +111,6 @@ script:
           options:
             voice: "{{ announcement_voices.voices[0].voice_id if announcement_voices.voices else '21m00Tcm4TlvDq8ikWAM' }}"
             stability: 0.8
-            style: 0.2
 
 # Example sensor to track voice information
 template:

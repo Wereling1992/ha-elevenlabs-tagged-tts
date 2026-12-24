@@ -21,7 +21,7 @@ English documentation: [README.md](README.md).
 - **逐次呼叫前綴**：`tts.speak` 嘅 `text_prefix` 選項會蓋過 profile 前綴，只用喺嗰次呼叫，所以同一把聲可以床邊故事用 `[whispering]`、講遊戲結果用 `[excited]`。
 - **任何 tag、任何語言**：情緒、音量、節奏、反應聲、口音同音效全部同一種用法。Tag 唔係固定清單，亦可以疊用好幾個，例如 `[whispering, fearful]`。
 - **語言碼覆寫**：每個 profile 可選填 *Language Code*，例如 `ja` 或 `es`。留空就照舊用 Home Assistant 嘅語言。Audio tag 係表演指示、唔係語言，兩個設定各有各做。
-- **`eleven_v4` 同 `eleven_v4_turbo`**：已加入內建備用 model 清單。你帳戶實際有嘅 model 一樣會出現喺下拉選單，亦可以自己輸入任何 model ID。
+- **只限三個 model**：model 下拉選單只會列出你帳戶入面屬於 `eleven_v3`、`eleven_v4` 或 `eleven_v4_turbo` 嘅 model。其他 model ID 唔可以自行輸入。
 - **固定音訊格式**：每次請求都指定 `mp3_44100_128`，回傳 `("mp3", audio_bytes)`，media player 收到嘅格式一致。
 - **用 voice 名揀 profile**：`voice` 值如果同 profile 名對得上（忽略大小寫同前後空格）就會揀用該 profile。原始 voice ID 原封不動傳出去。
 - **全 UI 設定**：API key config flow、voice profile 管理同原生 TTS 平台，唔需要寫 YAML。
@@ -70,14 +70,11 @@ English documentation: [README.md](README.md).
 |---|---|---|
 | Profile Name | 唯一名稱，同時係 Assist 入面可揀嘅 voice | — |
 | Voice ID | ElevenLabs voice ID，必填（可用 *Get Voices* 搵） | 空白 |
-| Model | 從你帳戶揀，或自行輸入任何 model ID | `eleven_v4` |
+| Model | `eleven_v3`、`eleven_v4`、`eleven_v4_turbo` 三揀一 | `eleven_v4` |
 | Text Prefix | 每句之前加嘅文字，原文照抄 | 空白 |
 | Language Code | API 語言覆寫，例如 `ja` | 空白 |
 | Voice Stability | 0.0–1.0 | `0.5` |
 | Similarity Boost | 0.0–1.0 | `0.75` |
-| Style Exaggeration | 0.0–1.0 | `0.0` |
-| Speech Speed | 0.25–4.0 | `1.0` |
-| Enable Speaker Boost | 開或關 | 開 |
 | Apply Text Normalization | `auto`、`on` 或 `off` | `auto` |
 
 呢個 fork 之前建立嘅 profile 冇 *Text Prefix* 同 *Language Code*；佢哋照樣運作，編輯時兩個欄位預設空白。
@@ -171,8 +168,8 @@ Assist 傳入已揀 voice 時，個值會同 profile 名比對，忽略大小寫
 - `voice_profile`（可選）：已儲存 voice profile 嘅名。
 - `voice`（可選）：ElevenLabs voice ID，或 profile 名（忽略大小寫比對）。
 - `text_prefix`（可選）：喺今次呼叫嘅訊息前加文字；會蓋過 profile 值。傳空字串會清走該次呼叫嘅 profile 前綴。
-- `model_id`（可選）：model ID；預設 `eleven_v4`。
-- `stability`、`similarity_boost`、`style`（0.0–1.0）、`speed`（0.25–4.0）、`use_speaker_boost`、`apply_text_normalization`（`auto`、`on`、`off`）。
+- `model_id`（可選）：只接受 `eleven_v3`、`eleven_v4`、`eleven_v4_turbo`；預設 `eleven_v4`。其他值會 fallback 返 `eleven_v4`。
+- `stability`、`similarity_boost`、`apply_text_normalization`（`auto`、`on`、`off`）。
 
 `language_code` 只係 profile 設定。留空時會用傳入 TTS 呼叫嘅 Home Assistant 語言。
 
@@ -196,7 +193,7 @@ data:
 - **每次呼叫都 402**：ElevenLabs 免費帳戶唔可以用 API 叫 `premade`、`professional` 或 library clone 出嚟嘅聲線，會回 `paid_plan_required`。連預設 voice `21m00Tcm4TlvDq8ikWAM`（Rachel）都包括在內。用 **Voice Design** 建立聲線（category `generated`），喺 `get_voices` 輸出搵 `"category": "generated"`，然後喺 profile 用嗰個 voice ID。
 - **Tag 被當文字讀出**：profile 用嘅 model 唔支援 audio tag。請用 `eleven_v4`、`eleven_v4_turbo` 或 `eleven_v3`。
 - **Assist 對話見到 tag**：注入嘅前綴本身就係送去 TTS engine 嘅文字，所以 Assist 回應文字都可能見到。屬預期行為。
-- **改咗 speed 或 model 冇效**：揀咗 profile 時，逐次嘅 `speed`、`stability`、`model_id` 等會被忽略。只有 `text_prefix` 例外。
+- **改咗 stability 或 model 冇效**：揀咗 profile 時，逐次嘅 `stability`、`model_id` 等會被忽略。只有 `text_prefix` 例外。
 - **Voice ID 出錯聲**：只有 profile 名會忽略大小寫比對；voice ID 區分大小寫，會原樣送出。
 - **`No audio data received from ElevenLabs`**：API 回傳空音訊。檢查 voice ID 係咪真係喺你帳戶，同埋 model 支唔支援所要求嘅設定。
 - **`Timed out generating ElevenLabs TTS audio`**：請求超過 60 秒。試下講短啲。
@@ -220,4 +217,4 @@ MIT，見 [LICENSE](LICENSE)。
 
 本專案係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。多謝上游作者同貢獻者提供原本嘅整合、config 同 options flow、voice profile 管理同測試套件。
 
-版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。版本 `1.0.1` 將預設 model 改做 `eleven_v4`，並重排用法一節，以情緒 audio tag 示例打頭。
+版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。版本 `1.0.1` 將預設 model 改做 `eleven_v4`，並重排用法一節，以情緒 audio tag 示例打頭。版本 `1.0.2` 加入 `yue` 同 `zh-Hant`／`zh-HK`／`zh-TW` 語言碼，粵語可以喺 Assist 揀選。版本 `1.0.3` 加入 brand icon（integration 卡片圖）。版本 `1.0.4` 將 model 限制為 `eleven_v3`、`eleven_v4`、`eleven_v4_turbo` 三個，並移除 style、speed、speaker boost 三個失效參數。

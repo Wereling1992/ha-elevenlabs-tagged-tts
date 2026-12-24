@@ -16,10 +16,7 @@ ATTR_VOICE_ID = "voice_id"
 ATTR_VOICE = "voice"
 ATTR_PROFILE_NAME = "profile_name"
 ATTR_STABILITY = "stability"
-ATTR_USE_SPEAKER_BOOST = "use_speaker_boost"
 ATTR_SIMILARITY_BOOST = "similarity_boost"
-ATTR_STYLE = "style"
-ATTR_SPEED = "speed"
 ATTR_OUTPUT_PATH = "output_path"
 ATTR_APPLY_TEXT_NORMALIZATION = "apply_text_normalization"
 ATTR_TEXT_PREFIX = "text_prefix"
@@ -36,23 +33,21 @@ ATTR_MEDIA_PLAYER_ENTITY = "media_player_entity"
 DEFAULT_MODEL = "eleven_v4"
 DEFAULT_STABILITY = 0.5
 DEFAULT_SIMILARITY_BOOST = 0.75
-DEFAULT_STYLE = 0.0
-DEFAULT_SPEED = 1.0
-DEFAULT_USE_SPEAKER_BOOST = True
 DEFAULT_APPLY_TEXT_NORMALIZATION = "auto"
 DEFAULT_TEXT_PREFIX = ""
 DEFAULT_OUTPUT_FORMAT = "mp3_44100_128"
 
-# Fallback model list, used only when the ElevenLabs /v1/models endpoint
-# can't be reached. The options flow also accepts any custom model ID typed in.
-FALLBACK_MODELS = [
+# Models supported by this integration. Every other model ID is rejected in
+# the options flow and ignored at runtime.
+ALLOWED_MODELS = [
     "eleven_v4",
     "eleven_v4_turbo",
     "eleven_v3",
-    "eleven_multilingual_v2",
-    "eleven_flash_v2_5",
-    "eleven_flash_v2",
 ]
+
+# Fallback model list, used only when the ElevenLabs /v1/models endpoint
+# can't be reached.
+FALLBACK_MODELS = list(ALLOWED_MODELS)
 
 # Per-request timeout for audio generation (seconds)
 TTS_TIMEOUT = 60

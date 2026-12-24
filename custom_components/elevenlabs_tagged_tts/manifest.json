@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/issues",
   "loggers": ["elevenlabs"],
   "requirements": ["elevenlabs>=2.51.0,<3"],
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

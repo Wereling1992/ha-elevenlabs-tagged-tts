@@ -17,6 +17,7 @@ from custom_components.elevenlabs_tagged_tts.config_flow import (
     _map_profile_to_form_data,
 )
 from custom_components.elevenlabs_tagged_tts.const import (
+    ALLOWED_MODELS,
     DEFAULT_MODEL,
     DOMAIN,
     FALLBACK_MODELS,
@@ -73,7 +74,15 @@ def _form_defaults(schema) -> dict:
 def test_fallback_models_include_v4_models() -> None:
     assert "eleven_v4" in FALLBACK_MODELS
     assert "eleven_v4_turbo" in FALLBACK_MODELS
-    assert len(FALLBACK_MODELS) == 6
+    assert len(FALLBACK_MODELS) == 3
+
+
+def test_allowed_and_fallback_models_are_exactly_three() -> None:
+    expected = {"eleven_v3", "eleven_v4", "eleven_v4_turbo"}
+    assert set(ALLOWED_MODELS) == expected
+    assert len(ALLOWED_MODELS) == 3
+    assert set(FALLBACK_MODELS) == expected
+    assert len(FALLBACK_MODELS) == 3
 
 
 def test_default_model_is_eleven_v4() -> None:
@@ -125,8 +134,8 @@ async def test_text_prefix_per_call_overrides_profile(hass, mock_client) -> None
     kwargs = mock_client.last_convert_kwargs
     assert kwargs["text"] == "[excited] hello"
     # Only text_prefix is exempt from profile-wins; other per-call options are ignored.
-    assert kwargs["voice_settings"].speed == pytest.approx(1.1)
-    assert kwargs["model_id"] == "eleven_multilingual_v2"
+    assert kwargs["voice_settings"].stability == pytest.approx(0.3)
+    assert kwargs["model_id"] == "eleven_v4"
 
 
 async def test_text_prefix_explicit_empty_call_value_clears_profile(
@@ -141,11 +150,11 @@ async def test_text_prefix_explicit_empty_call_value_clears_profile(
 
 async def test_empty_or_absent_prefix_leaves_text_unchanged(hass, mock_client) -> None:
     await _setup(hass)
-    await _entity(hass).async_get_tts_audio("hello", "en", {"speed": 2.0})
+    await _entity(hass).async_get_tts_audio("hello", "en", {"stability": 0.8})
     kwargs = mock_client.last_convert_kwargs
     assert kwargs["text"] == "hello"
     # Per-call options still work when no profile is selected.
-    assert kwargs["voice_settings"].speed == pytest.approx(2.0)
+    assert kwargs["voice_settings"].stability == pytest.approx(0.8)
     assert kwargs["model_id"] == "eleven_v4"
     assert kwargs["output_format"] == "mp3_44100_128"
 
@@ -176,6 +185,42 @@ async def test_legacy_profile_without_new_fields_still_works(hass, mock_client) 
     assert kwargs["text"] == "hello"
     assert kwargs["language_code"] == "en"
     assert kwargs["output_format"] == "mp3_44100_128"
+
+
+async def test_legacy_profile_with_dead_settings_is_ignored(
+    hass, mock_client
+) -> None:
+    profile = {
+        **LEGACY_PROFILE,
+        "model_id": "eleven_v4",
+        "style": 0.9,
+        "speed": 2.0,
+        "use_speaker_boost": True,
+    }
+    await _setup(hass, {"Legacy": profile})
+    await _entity(hass).async_get_tts_audio(
+        "hello", "en", {"voice_profile": "Legacy"}
+    )
+    settings = mock_client.last_convert_kwargs["voice_settings"]
+    dumped = settings.model_dump(exclude_none=True)
+    assert set(dumped) == {"stability", "similarity_boost"}
+    assert dumped["stability"] == pytest.approx(0.3)
+    assert dumped["similarity_boost"] == pytest.approx(0.75)
+
+
+async def test_invalid_model_falls_back_to_default(hass, mock_client) -> None:
+    await _setup(
+        hass,
+        {"Old": {**LEGACY_PROFILE, "model_id": "eleven_multilingual_v2"}},
+    )
+    entity = _entity(hass)
+    await entity.async_get_tts_audio("hello", "en", {"voice_profile": "Old"})
+    assert mock_client.last_convert_kwargs["model_id"] == DEFAULT_MODEL
+
+    await entity.async_get_tts_audio(
+        "hello", "en", {"model_id": "eleven_flash_v2_5"}
+    )
+    assert mock_client.last_convert_kwargs["model_id"] == DEFAULT_MODEL
 
 
 # --- language_code ----------------------------------------------------------
@@ -298,6 +343,8 @@ def test_profile_mapping_roundtrip_and_legacy_defaults() -> None:
     )
     assert mapped_legacy["text_prefix"] == ""
     assert mapped_legacy["language_code"] == ""
+    assert mapped_legacy["model_id"] == DEFAULT_MODEL
+    assert not {"style", "speed", "use_speaker_boost"} & mapped_legacy.keys()
 
     full_form = {
         **legacy_form,
@@ -338,6 +385,7 @@ async def test_options_flow_adds_profile_with_new_fields(hass, mock_client) -> N
     assert profile["text_prefix"] == "[Cantonese] "
     assert profile["language_code"] == "yue"
     assert profile["model_id"] == "eleven_v4"
+    assert not {"style", "speed", "use_speaker_boost"} & profile.keys()
 
 
 async def test_options_flow_edit_legacy_profile_defaults_new_fields(
