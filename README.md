@@ -2,7 +2,7 @@
 
 # ElevenLabs Tagged TTS
 
-A Home Assistant custom integration that puts an ElevenLabs audio tag in front of whatever your speaker says, so one voice can whisper, shout, laugh, slow down or change accent. Tags direct how a line is performed, so they work in any language you write: English, Japanese, Spanish, or anything else. Each voice profile keeps its own prefix, and an optional language code overrides the language hint sent to ElevenLabs. It is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`.
+A Home Assistant custom integration that puts an ElevenLabs audio tag in front of whatever your speaker says, so one voice can whisper, shout, laugh or change accent in any language you write.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
@@ -77,8 +77,6 @@ To add or edit voices, open **Settings → Devices & Services → ElevenLabs Tag
 | Similarity Boost | 0.0–1.0 | `0.75` |
 | Apply Text Normalization | `auto`, `on` or `off` | `auto` |
 
-Profiles created before this fork have no *Text Prefix* or *Language Code*; they keep working, and both fields default to empty when you edit them.
-
 ## Usage
 
 ### Per-call audio tags
@@ -119,7 +117,7 @@ A per-call `text_prefix` replaces the profile prefix for that one message, and i
 
 Tags are not restricted to this list. Write your own in natural language, or combine qualities such as `[whispering, playful]`.
 
-Tags work on `eleven_v4`, `eleven_v4_turbo` and `eleven_v3`. On older models the bracketed text is sent as ordinary words.
+Tags work on the three supported models: `eleven_v4`, `eleven_v4_turbo` and `eleven_v3`.
 
 Full reference: <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.
 
@@ -188,6 +186,46 @@ data:
 
 `voice_type` accepts `premade`, `cloned`, `generated` or `professional`.
 
+## Automation Example
+
+Morning weather briefing in a calm voice:
+
+```yaml
+automation:
+  - alias: "Morning briefing with a calm voice"
+    trigger:
+      - platform: time
+        at: "07:30:00"
+    action:
+      - service: tts.speak
+        data:
+          entity_id: tts.elevenlabs_tagged_tts
+          media_player_entity_id: media_player.kitchen_speaker
+          message: "Good morning. It is 18 degrees and cloudy today."
+          options:
+            voice_profile: "Calm narrator"
+```
+
+A louder line when someone rings the doorbell:
+
+```yaml
+automation:
+  - alias: "Doorbell announcement"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    action:
+      - service: tts.speak
+        data:
+          entity_id: tts.elevenlabs_tagged_tts
+          media_player_entity_id: media_player.hall_speaker
+          message: "Someone is at the front door."
+          options:
+            voice_profile: "Calm narrator"
+            text_prefix: "[shouts] "
+```
+
 ## Troubleshooting
 
 - **HTTP 402 on every call**: free ElevenLabs accounts cannot use `premade`, `professional` or library-cloned voices through the API, so the call fails with `paid_plan_required`. This includes the default voice `21m00Tcm4TlvDq8ikWAM` (Rachel). Create a voice with **Voice Design** (category `generated`), then look for `"category": "generated"` in the `get_voices` output and use that voice ID in your profile.
@@ -217,4 +255,4 @@ MIT. See [LICENSE](LICENSE).
 
 This project is a fork of [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) at tag `v0.8.3`. Thanks to the upstream author and contributors for the original integration, config and options flow, voice profile management and test suite.
 
-Version `1.0.0` is the initial fork release: domain `elevenlabs_tagged_tts`, profile *Text Prefix* with a per-call override, *Language Code*, the `eleven_v4` and `eleven_v4_turbo` fallback models, fixed `mp3_44100_128` output and case-insensitive profile matching. Version `1.0.1` changes the default model to `eleven_v4` and restructures the Usage section to lead with emotion audio tags. Version `1.0.2` adds the `yue` and `zh-Hant`/`zh-HK`/`zh-TW` language codes so Cantonese voices can be selected in Assist. Version `1.0.3` adds the brand icon for the integration card. Version `1.0.4` limits the model to `eleven_v3`, `eleven_v4` and `eleven_v4_turbo` and removes the three settings that do nothing: style, speed and speaker boost.
+Audio tags follow the ElevenLabs reference at <https://elevenlabs.io/blog/elevenlabs-audio-tags-list>.

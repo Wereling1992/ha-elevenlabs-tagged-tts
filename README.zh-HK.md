@@ -2,7 +2,7 @@
 
 # ElevenLabs Tagged TTS
 
-Home Assistant 自定義整合，喺你喇叭講嘅每句前面加一個 ElevenLabs audio tag，所以同一把聲可以細聲講、大叫、笑、講慢啲或者轉口音。Tag 係控制「點演繹」，所以文字用咩語言都照樣有效：英文、日文、西班牙文，或者任何其他語言。每個 voice profile 有自己嘅前綴，亦可選填語言碼去指定送去 ElevenLabs 嘅語言提示。呢個係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。
+Home Assistant 自定義整合，喺你喇叭講嘅每句前面加一個 ElevenLabs audio tag，所以同一把聲可以細聲講、大叫、笑或者轉口音，文字用咩語言都照樣有效。
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml/badge.svg)](https://github.com/Wereling1992/ha-elevenlabs-tagged-tts/actions/workflows/validate.yaml)
@@ -77,8 +77,6 @@ English documentation: [README.md](README.md).
 | Similarity Boost | 0.0–1.0 | `0.75` |
 | Apply Text Normalization | `auto`、`on` 或 `off` | `auto` |
 
-呢個 fork 之前建立嘅 profile 冇 *Text Prefix* 同 *Language Code*；佢哋照樣運作，編輯時兩個欄位預設空白。
-
 ## 用法
 
 ### 逐次呼叫 audio tag
@@ -119,7 +117,7 @@ Tag 係當文字送出，所以後面接咩語言都一樣：
 
 Tag 唔限於呢個清單。你可以用自然語言自己寫，或者疊埋幾種特質，例如 `[whispering, playful]`。
 
-Tag 支援 `eleven_v4`、`eleven_v4_turbo` 同 `eleven_v3`。舊 model 會將方括號入面嘅字當普通文字讀出。
+Tag 支援三個 model：`eleven_v4`、`eleven_v4_turbo` 同 `eleven_v3`。
 
 完整參考：<https://elevenlabs.io/blog/elevenlabs-audio-tags-list>。
 
@@ -188,6 +186,46 @@ data:
 
 `voice_type` 可填 `premade`、`cloned`、`generated` 或 `professional`。
 
+## 自動化範例
+
+早上天氣報告，用平靜聲線：
+
+```yaml
+automation:
+  - alias: "Morning briefing with a calm voice"
+    trigger:
+      - platform: time
+        at: "07:30:00"
+    action:
+      - service: tts.speak
+        data:
+          entity_id: tts.elevenlabs_tagged_tts
+          media_player_entity_id: media_player.kitchen_speaker
+          message: "Good morning. It is 18 degrees and cloudy today."
+          options:
+            voice_profile: "Calm narrator"
+```
+
+有人按門鐘時講大聲啲：
+
+```yaml
+automation:
+  - alias: "Doorbell announcement"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    action:
+      - service: tts.speak
+        data:
+          entity_id: tts.elevenlabs_tagged_tts
+          media_player_entity_id: media_player.hall_speaker
+          message: "Someone is at the front door."
+          options:
+            voice_profile: "Calm narrator"
+            text_prefix: "[shouts] "
+```
+
 ## 故障排除
 
 - **每次呼叫都 402**：ElevenLabs 免費帳戶唔可以用 API 叫 `premade`、`professional` 或 library clone 出嚟嘅聲線，會回 `paid_plan_required`。連預設 voice `21m00Tcm4TlvDq8ikWAM`（Rachel）都包括在內。用 **Voice Design** 建立聲線（category `generated`），喺 `get_voices` 輸出搵 `"category": "generated"`，然後喺 profile 用嗰個 voice ID。
@@ -217,4 +255,4 @@ MIT，見 [LICENSE](LICENSE)。
 
 本專案係 [loryanstrant/HA-ElevenLabs-Custom-TTS](https://github.com/loryanstrant/HA-ElevenLabs-Custom-TTS) tag `v0.8.3` 嘅 fork。多謝上游作者同貢獻者提供原本嘅整合、config 同 options flow、voice profile 管理同測試套件。
 
-版本 `1.0.0` 係首個 fork release：domain `elevenlabs_tagged_tts`、profile *Text Prefix* 同逐次覆寫、*Language Code*、`eleven_v4` 同 `eleven_v4_turbo` 備用 model、固定 `mp3_44100_128` 輸出、忽略大小寫嘅 profile 比對。版本 `1.0.1` 將預設 model 改做 `eleven_v4`，並重排用法一節，以情緒 audio tag 示例打頭。版本 `1.0.2` 加入 `yue` 同 `zh-Hant`／`zh-HK`／`zh-TW` 語言碼，粵語可以喺 Assist 揀選。版本 `1.0.3` 加入 brand icon（integration 卡片圖）。版本 `1.0.4` 將 model 限制為 `eleven_v3`、`eleven_v4`、`eleven_v4_turbo` 三個，並移除 style、speed、speaker boost 三個失效參數。
+Audio tag 用法參考 ElevenLabs 官方清單：<https://elevenlabs.io/blog/elevenlabs-audio-tags-list>。
